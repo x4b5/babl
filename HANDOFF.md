@@ -36,6 +36,10 @@ Alles staat op de branch, checks groen. Er loopt niets half.
 
 ## Openstaande problemen of twijfels
 
+- Vercel-testversies (Preview) bouwen alleen als `ACCESS_PASSWORD` ook voor Preview is ingesteld
+  (import uit `$env/static/private` in `src/hooks.server.ts`). Voor polijsten en transcriptie
+  zijn daar ook `MISTRAL_API_KEY` en `ASSEMBLYAI_API_KEY` nodig. "Redeploy" bij Production
+  vernieuwt de testversie niet.
 - `npm audit` meldt kwetsbaarheden in dependencies; bijwerken vraagt akkoord van de eigenaar.
 - Kwaliteit van het Limburgs is niet gemeten; daarvoor zijn opnames met een goede uitwerking nodig.
 - Dagbudget en inloglimiet leven in het geheugen per serverinstantie en zijn dus niet waterdicht.
