@@ -25,7 +25,7 @@
 	$effect(() => {
 		if (visible && dialogEl) {
 			const first = dialogEl.querySelector<HTMLElement>('button, a[href]');
-			first?.focus();
+			first?.focus({ preventScroll: true }); // anders scrolt de titel op mobiel uit beeld
 		}
 	});
 

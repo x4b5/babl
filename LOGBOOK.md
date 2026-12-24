@@ -440,3 +440,4 @@
 | 2026-12-24 | 09:10     | 09:12    | .02         | `2e80cc2`   | fix(live): transcribeer altijd de hele opname en herstel de lokale live tekst                                                   |
 | 2026-12-24 | 09:12     | 09:14    | .03         | `0aa85cc`   | fix(polijsten): geen dubbele of afgekapte tekst en juiste sprekers bij lange opnames                                            |
 | 2026-12-24 | 09:14     | 09:15    | .02         | `a4496f8`   | fix(verwerking): toon een melding bij vastlopers en maak annuleren mogelijk                                                     |
+| 2026-12-24 | 09:15     | 09:16    | 0           | `1acf0fc`   | fix(inloggen): beperk inlogpogingen en zet het toestemmingsvenster goed in beeld                                                |
