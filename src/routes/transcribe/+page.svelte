@@ -65,6 +65,7 @@
 		RECORDING_MAX_SECONDS,
 		setStatus,
 		setCountdown,
+		resetAfterCancel,
 		setError,
 		setErrorType,
 		setElapsed,
@@ -187,7 +188,8 @@
 			retry_after?: number;
 			message?: string;
 		}) => {
-			handleErrorEvent(event, polishingRefs, polishingCallbacks);
+			// Zonder retry_after: de automatische herhaling hoort bij polijsten, niet bij transcriptie
+			handleErrorEvent({ ...event, retry_after: undefined }, polishingRefs, polishingCallbacks);
 		}
 	};
 
@@ -490,6 +492,13 @@
 		}
 	}
 
+	function cancelProcessing() {
+		transcribeController?.abort();
+		apiPollController?.abort();
+		polishingController?.abort();
+		resetAfterCancel();
+	}
+
 	function pauseResumeRecording() {
 		if (s.status === 'recording') {
 			pauseRecording();
@@ -547,6 +556,7 @@
 			estimatedTranscribeCost={s.estimatedTranscribeCost}
 			onToggleRecording={toggleRecording}
 			onPauseResume={pauseResumeRecording}
+			onCancel={cancelProcessing}
 			{onFileUpload}
 		/>
 
@@ -598,6 +608,17 @@
 						onToggleExpand={() => setPolishedExpanded(!s.polishedExpanded)}
 					/>
 				</div>
+
+				{#if s.status === 'polishing'}
+					<div class="text-center">
+						<button
+							onclick={cancelProcessing}
+							class="glass rounded-full border border-white/10 px-5 py-2 text-sm text-white/60 transition-all duration-200 hover:border-white/20 hover:text-white/90"
+						>
+							Annuleren
+						</button>
+					</div>
+				{/if}
 
 				{#if s.raw && s.status === 'idle' && !s.error}
 					<div class="flex flex-col items-center gap-3">

@@ -23,7 +23,8 @@ export interface SSEReaderOptions {
  * Read an SSE stream from a fetch Response with stall detection.
  * Handles the `data: {...}\n` protocol used by the backend.
  *
- * @returns `true` if the stream completed normally, `false` if aborted or stopped early.
+ * @returns `true` when the stream ended or was stopped by `onEvent`.
+ * @throws `TimeoutError` when no data arrived in time; `AbortError` when cancelled.
  */
 export async function readSSEStream(
 	response: Response,
@@ -34,10 +35,15 @@ export async function readSSEStream(
 	const decoder = new TextDecoder();
 	let buffer = '';
 
-	let stallTimeout = setTimeout(() => controller.abort(), stallTimeoutMs);
+	let stalled = false;
+	const onStall = () => {
+		stalled = true;
+		controller.abort();
+	};
+	let stallTimeout = setTimeout(onStall, stallTimeoutMs);
 	const resetStall = () => {
 		clearTimeout(stallTimeout);
-		stallTimeout = setTimeout(() => controller.abort(), stallTimeoutMs);
+		stallTimeout = setTimeout(onStall, stallTimeoutMs);
 	};
 
 	try {
@@ -68,6 +74,10 @@ export async function readSSEStream(
 				}
 			}
 		}
+	} catch (e) {
+		// Onderscheid een vastloper (melden) van een annulering door de gebruiker (stil)
+		if (stalled) throw new DOMException('SSE stream timeout', 'TimeoutError');
+		throw e;
 	} finally {
 		clearTimeout(stallTimeout);
 	}

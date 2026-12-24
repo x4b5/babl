@@ -438,3 +438,4 @@
 | 2026-06-21 | 20:45     | 20:52    | .11         | `f6c6fe1`   | fix: security-hardening desktop-auth (review-bevindingen)                                                                       |
 | 2026-12-24 | 08:40     | 09:10    | 0.50        | `19052e1`   | fix(privacy): verwerk polijsten via Mistral EU, wis transcripties en vraag toestemming per stap                                 |
 | 2026-12-24 | 09:10     | 09:12    | .02         | `2e80cc2`   | fix(live): transcribeer altijd de hele opname en herstel de lokale live tekst                                                   |
+| 2026-12-24 | 09:12     | 09:14    | .03         | `0aa85cc`   | fix(polijsten): geen dubbele of afgekapte tekst en juiste sprekers bij lange opnames                                            |

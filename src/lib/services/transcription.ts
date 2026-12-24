@@ -7,6 +7,7 @@ import { readSSEStream } from '$lib/utils/sse-reader';
 import { getUserMessage, isAbortError, handleCaughtError } from '$lib/utils/error-classifier';
 import type { ErrorType } from '$lib/utils/error-types';
 import { apiFetch } from '$lib/config';
+import { sleep } from '$lib/utils/sleep';
 import {
 	LOCAL_BACKEND_URL,
 	SSE_STALL_TIMEOUT_MS,
@@ -211,7 +212,7 @@ async function pollTranscription(
 		if (Date.now() - startTime > MAX_POLL_TIME) {
 			throw new Error('Transcriptie duurde te lang (>60 min).');
 		}
-		await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+		await sleep(POLL_INTERVAL, controller.signal);
 		const pollResp = await apiFetch(`/api/transcribe-api/${transcriptId}`, {
 			signal: controller.signal
 		});

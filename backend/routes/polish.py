@@ -36,6 +36,7 @@ from polishing import (
 from dialects import get_dialect_config
 from models import PolishingRequest
 from evaluation.logger import log_processing_event
+from sse import with_keepalive
 
 router = APIRouter()
 
@@ -499,7 +500,7 @@ async def polish(req: PolishingRequest):
                 yield f"data: {json.dumps({'type': 'error', 'error_type': 'server_error'})}\n\n"
 
     return StreamingResponse(
-        generate(),
+        with_keepalive(generate()),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

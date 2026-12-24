@@ -6,6 +6,7 @@
 import { encodeWav } from '$lib/utils/audio';
 import { mergeTranscriptParts, type TranscriptPart } from '$lib/utils/merge-segments';
 import { apiFetch } from '$lib/config';
+import { sleep } from '$lib/utils/sleep';
 import { isAbortError, handleCaughtError } from '$lib/utils/error-classifier';
 import {
 	setRaw,
@@ -152,7 +153,7 @@ async function pollSegment(
 		if (Date.now() - startTime > MAX_POLL_TIME) {
 			throw new Error(`Deel ${segNum} duurde te lang.`);
 		}
-		await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+		await sleep(POLL_INTERVAL, controller.signal);
 
 		const pollResp = await apiFetch(`/api/transcribe-api/${transcriptId}`, {
 			signal: controller.signal
@@ -194,11 +195,14 @@ export async function sendAudioApiSegmented(
 ): Promise<void> {
 	const s = getTranscribeState();
 
+	const controller = new AbortController();
+	callbacks.setApiPollController(controller);
 	setApiStatus('Audio voorbereiden...');
 
 	const segments = isWebm(file)
 		? await splitAudioBlob(file, MAX_SEGMENT_BYTES)
 		: await splitAsWavChunks(file, MAX_SEGMENT_BYTES);
+	if (controller.signal.aborted) return;
 
 	if (segments.length <= 1) {
 		const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
@@ -214,9 +218,6 @@ export async function sendAudioApiSegmented(
 		setStatus('idle');
 		return;
 	}
-
-	const controller = new AbortController();
-	callbacks.setApiPollController(controller);
 
 	try {
 		const parts: TranscriptPart[] = [];

@@ -500,6 +500,20 @@ export function resetForPolishing() {
 	status = 'polishing';
 }
 
+/** Terug naar rust nadat de gebruiker de lopende verwerking heeft geannuleerd. */
+export function resetAfterCancel() {
+	if (status === 'processing') {
+		resetForTranscription();
+		partialText = '';
+		if (savedRecordingId) {
+			error = 'Transcriptie geannuleerd. Je opname staat nog in deze browser.';
+		}
+	} else {
+		polished = '';
+	}
+	status = 'idle';
+}
+
 /** Reset transcription results for a new audio send. */
 export function resetForTranscription() {
 	raw = '';
