@@ -715,16 +715,13 @@ ${contentEl.innerHTML
 				<div class="mt-3 rounded-lg bg-white/5 border border-white/10 p-4">
 					<h3 class="text-sm font-medium text-white/70 mb-2">Chunking & parallellisatie</h3>
 					<p class="text-xs leading-relaxed text-white/50 mb-3">
-						Lange teksten worden opgesplitst in chunks van maximaal
-						<span class="font-mono text-white/40">400 woorden</span> met een overlap van
-						<span class="font-mono text-white/40">75 woorden</span>. De overlap bewaart context
-						zodat zinnen die over een chunk-grens vallen niet hun betekenis verliezen.
+						Lange teksten worden op zinsgrenzen opgesplitst, zonder overlap: elke zin wordt één keer
+						verwerkt. Lokaal zijn de stukken maximaal 400 woorden. Via internet gaat een
+						samenvatting in één keer en een verslag in stukken van 1500 woorden.
 					</p>
 					<div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
 						<div class="text-white/40">Max chunk grootte</div>
-						<div class="font-mono text-white/50">400 woorden</div>
-						<div class="text-white/40">Overlap</div>
-						<div class="font-mono text-white/50">75 woorden</div>
+						<div class="font-mono text-white/50">400 (lokaal) / 1500 woorden</div>
 						<div class="text-white/40">Splitsing op</div>
 						<div class="font-mono text-white/50">.!?... (zinsgrens)</div>
 						<div class="text-white/40">Max parallel (Ollama)</div>
@@ -756,13 +753,10 @@ ${contentEl.innerHTML
 				</div>
 
 				<div class="mt-3 rounded-lg bg-white/5 border border-white/10 p-4">
-					<h3 class="text-sm font-medium text-white/70 mb-2">JSON output & 3-tier fallback</h3>
+					<h3 class="text-sm font-medium text-white/70 mb-2">JSON output (lokaal) & fallback</h3>
 					<p class="text-xs leading-relaxed text-white/50 mb-2">
-						Het model moet gestructureerde JSON teruggeven met velden als
-						<span class="font-mono text-white/40">original</span>,
-						<span class="font-mono text-white/40">polished</span>,
-						<span class="font-mono text-white/40">confidence</span> en
-						<span class="font-mono text-white/40">applied_rules</span>. Maar LLMs zijn niet altijd
+						Het lokale model geeft de tekst terug als JSON met het veld
+						<span class="font-mono text-white/40">polished</span>. Maar LLMs zijn niet altijd
 						betrouwbaar met JSON. Daarom:
 					</p>
 					<div class="space-y-1.5">
@@ -782,7 +776,7 @@ ${contentEl.innerHTML
 						<div class="flex items-start gap-2">
 							<div class="mt-0.5 text-xs font-mono text-white/30 shrink-0">3.</div>
 							<span class="text-xs text-white/40">
-								Fallback: gebruik de ruwe output als platte tekst
+								Fallback: red de tekst uit afgekapte JSON, of gebruik de ruwe output
 							</span>
 						</div>
 					</div>
@@ -1433,7 +1427,7 @@ ${contentEl.innerHTML
 						<h3 class="text-sm font-medium text-white/70 mb-2">Automatische recovery</h3>
 						<p class="text-xs leading-relaxed text-white/50">
 							Bij fouten probeert BABL automatisch te herstellen: model-fallback (heavy &rarr;
-							medium &rarr; light), exponential backoff bij rate limits, en 3-tier JSON parsing. De
+							medium &rarr; light), exponential backoff bij rate limits, en JSON-herstel. De
 							gebruiker merkt vaak niets — het systeem schakelt stilletjes over op een alternatief.
 						</p>
 					</div>

@@ -70,34 +70,39 @@ function parseRetryAfter(headers: unknown): number {
 function buildMistralPrompt(
 	chunk: string,
 	detectedLang: string,
-	fullContext: string | null
+	precedingText: string | null
 ): string {
-	if (fullContext && fullContext !== chunk) {
+	if (precedingText) {
 		return (
 			`[Taal: ${detectedLang}]\n\n` +
-			`VOLLEDIGE CONTEXT (alleen ter referentie):\n${fullContext}\n\n` +
-			`CORRIGEER DIT FRAGMENT:\n${chunk}`
+			`VOORAFGAANDE TEKST (alleen ter referentie, NIET verwerken):\n${precedingText}\n\n` +
+			`VERWERK ALLEEN DIT FRAGMENT:\n${chunk}`
 		);
 	}
 	return `[Taal: ${detectedLang}]\n\n${chunk}`;
 }
+
+const TRUNCATED_NOTICE =
+	'\n\n[Let op: deze tekst is afgekapt omdat het model zijn maximale lengte bereikte.]';
 
 export async function* polishChunkMistralStream(
 	apiKey: string,
 	chunk: string,
 	detectedLang: string,
 	mistralModel: string,
-	fullContext: string | null,
+	precedingText: string | null,
 	temperature: number,
 	systemPrompt: string
 ): AsyncGenerator<string> {
 	const { Mistral } = await import('@mistralai/mistralai');
 	const client = new Mistral({ apiKey, serverURL: MISTRAL_EU_BASE_URL });
-	const userPrompt = buildMistralPrompt(chunk, detectedLang, fullContext);
+	const userPrompt = buildMistralPrompt(chunk, detectedLang, precedingText);
 	const wordCount = chunk.split(/\s+/).length;
-	const maxTokens = Math.max(512, wordCount * 2);
+	// Ruim bemeten: Nederlands kost al gauw 2 tokens per woord en afkappen is erger dan ruimte over
+	const maxTokens = Math.max(1024, wordCount * 3);
 
 	const maxAttempts = 5;
+	let hasYielded = false;
 	for (let attempt = 0; attempt < maxAttempts; attempt++) {
 		try {
 			const stream = await client.chat.stream({
@@ -111,16 +116,21 @@ export async function* polishChunkMistralStream(
 			});
 
 			for await (const event of stream) {
-				const token = event.data.choices[0]?.delta?.content;
+				const choice = event.data.choices[0];
+				const token = choice?.delta?.content;
 				if (token && typeof token === 'string') {
+					hasYielded = true;
 					yield token;
 				}
+				if (choice?.finishReason === 'length') yield TRUNCATED_NOTICE;
 			}
 			return;
 		} catch (e) {
 			const classified = classifyError(e);
+			// Niet opnieuw beginnen als er al tekst verstuurd is: dan komt alles dubbel in beeld
 			const isRetryable =
-				classified.errorType === 'rate_limit' || classified.errorType === 'upstream_disconnect';
+				!hasYielded &&
+				(classified.errorType === 'rate_limit' || classified.errorType === 'upstream_disconnect');
 
 			if (isRetryable && attempt < maxAttempts - 1) {
 				const backoff = Math.min(30, Math.pow(2, attempt)) + Math.random() * 2;

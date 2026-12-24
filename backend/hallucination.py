@@ -21,17 +21,22 @@ PHANTOM_PATTERNS = [
     "see you in the next video",
     "see you next time",
     "if you enjoyed this video",
-    # Dutch/German phantoms (relevant for NL/Limburgish audio)
+    # Silence/filler phantoms (only match as complete text)
+    "you",
+    "...",
+]
+
+# Aftiteling-frases die in gewone zinnen ook voorkomen ("met dank aan de gemeente").
+# Alleen verdacht als een kort segment ermee begint; dan is het hele segment aftiteling.
+CREDIT_PATTERNS = [
     "ondertiteling door",
     "ondertitels door",
     "met dank aan",
     "vertaald door",
     "bewerkt door",
     "untertitel von",
-    # Silence/filler phantoms (only match as complete text)
-    "you",
-    "...",
 ]
+CREDIT_MAX_WORDS = 6
 
 
 def detect_repetitions(text: str, min_repeat: int = 5) -> List[Dict[str, Any]]:
@@ -133,6 +138,15 @@ def detect_phantoms(text: str) -> List[Dict[str, Any]]:
                     "start": start,
                     "end": end,
                 })
+
+    # Aftiteling: het hele (korte) segment weg, niet alleen de frase
+    if len(text.split()) <= CREDIT_MAX_WORDS and text_stripped.startswith(tuple(CREDIT_PATTERNS)):
+        results.append({
+            "type": "phantom",
+            "matched": text.strip(),
+            "start": 0,
+            "end": len(text),
+        })
 
     return results
 

@@ -4,6 +4,7 @@
  */
 
 import { encodeWav } from '$lib/utils/audio';
+import { mergeTranscriptParts, type TranscriptPart } from '$lib/utils/merge-segments';
 import { apiFetch } from '$lib/config';
 import { isAbortError, handleCaughtError } from '$lib/utils/error-classifier';
 import {
@@ -218,9 +219,8 @@ export async function sendAudioApiSegmented(
 	callbacks.setApiPollController(controller);
 
 	try {
-		let fullText = '';
+		const parts: TranscriptPart[] = [];
 		let detectedLanguage = '';
-		const allWords: { text: string; confidence: number; speaker?: string }[] = [];
 		let totalLowConf = 0;
 
 		for (let i = 0; i < segments.length; i++) {
@@ -265,18 +265,14 @@ export async function sendAudioApiSegmented(
 				segments.length
 			);
 
-			if (result.text) {
-				fullText += (fullText ? ' ' : '') + result.text;
-			}
+			parts.push({ text: result.text, words: result.words });
+			const merged = mergeTranscriptParts(parts);
 			if (result.language) detectedLanguage = result.language;
-			if (result.words && Array.isArray(result.words)) {
-				allWords.push(...result.words);
-			}
 			totalLowConf += result.lowConfidenceCount;
 
-			setRaw(fullText);
+			setRaw(merged.text);
 			if (detectedLanguage) setLanguage(detectedLanguage);
-			setConfidenceWords([...allWords]);
+			setConfidenceWords(merged.words);
 			setLowConfidenceCount(totalLowConf);
 		}
 

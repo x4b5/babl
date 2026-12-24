@@ -503,7 +503,7 @@
 						<dt class="text-sm font-medium text-white/80">Chunking</dt>
 						<dd class="mt-1 text-xs leading-relaxed text-white/50">
 							Het opdelen van een groot stuk tekst of audio in kleinere blokken voor verwerking.
-							BABL knipt lange teksten in stukken van maximaal 400 woorden zodat het AI-model elk
+							BABL knipt lange teksten in stukken van 400 tot 1500 woorden zodat het AI-model elk
 							stuk goed kan verwerken.
 						</dd>
 					</div>

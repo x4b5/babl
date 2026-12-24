@@ -17,17 +17,24 @@ def get_prompt_version() -> str:
 
 class PolishingOutput(BaseModel):
     """Structured output model for dialect polishing (CORR-02)."""
-    original: str = Field(description="De originele tekst (ongewijzigd)")
+    original: str = Field(default="", description="De originele tekst (door de backend ingevuld)")
     polished: str = Field(description="De gepolijste tekst in standaard Nederlands")
     confidence: float | None = Field(default=None, description="Vertrouwen 0.0-1.0")
     applied_rules: list[str] | None = Field(default=None, description="Toegepaste regels")
 
 
+# Alleen de gepolijste tekst: het origineel laten herhalen verdubbelt de uitvoer en
+# kapte lange antwoorden af.
+POLISHED_SCHEMA = {
+    "type": "object",
+    "properties": {"polished": {"type": "string"}},
+    "required": ["polished"],
+}
+
 JSON_INSTRUCTION = (
     "OUTPUT FORMAT:\n"
     "Geef je antwoord terug als een JSON object met deze structuur:\n"
     '{\n'
-    '  "original": "<originele tekst>",\n'
     '  "polished": "<gepolijste tekst in standaard Nederlands>"\n'
     '}\n\n'
     "Geef ALLEEN het JSON object terug, geen andere tekst."
@@ -151,7 +158,7 @@ def _format_few_shot_examples(examples: list[dict]) -> str:
     for i, ex in enumerate(examples, 1):
         formatted += f"Voorbeeld {i}:\n"
         formatted += f"Input: {ex['input']}\n"
-        formatted += f"Output:\n{json.dumps(ex['output'], indent=2, ensure_ascii=False)}\n\n"
+        formatted += f"Output:\n{json.dumps({'polished': ex['output']['polished']}, ensure_ascii=False)}\n\n"
     return formatted
 
 
@@ -213,11 +220,12 @@ def build_polishing_prompt(
 
 def parse_polishing_output(raw_text: str, original_input: str) -> PolishingOutput:
     """
-    Parse LLM output to PolishingOutput with 3-tier fallback strategy.
+    Parse LLM output to PolishingOutput with 4-tier fallback strategy.
 
     Attempt 1: Direct JSON parse
     Attempt 2: Regex extract JSON from surrounding text
-    Attempt 3: Fallback to raw text as polished output
+    Attempt 3: Salvage the polished text from truncated JSON
+    Attempt 4: Fallback to raw text as polished output
 
     Args:
         raw_text: Raw LLM output (potentially JSON, potentially prose)
@@ -229,8 +237,8 @@ def parse_polishing_output(raw_text: str, original_input: str) -> PolishingOutpu
     # Attempt 1: Direct JSON parse
     try:
         data = json.loads(raw_text)
-        return PolishingOutput(**data)
-    except (json.JSONDecodeError, ValidationError):
+        return PolishingOutput(**{"original": original_input, **data})
+    except (json.JSONDecodeError, ValidationError, TypeError):
         pass
 
     # Attempt 2: Regex extract JSON from surrounding text
@@ -240,11 +248,20 @@ def parse_polishing_output(raw_text: str, original_input: str) -> PolishingOutpu
         if match:
             json_str = match.group(0)
             data = json.loads(json_str)
-            return PolishingOutput(**data)
-    except (json.JSONDecodeError, ValidationError):
+            return PolishingOutput(**{"original": original_input, **data})
+    except (json.JSONDecodeError, ValidationError, TypeError):
         pass
 
-    # Attempt 3: Fallback — treat raw text as polished output
+    # Attempt 3: Afgekapte JSON — red de tekst zodat de gebruiker geen JSON-resten ziet
+    match = re.search(r'"polished"\s*:\s*"((?:[^"\\]|\\.)*)', raw_text, re.DOTALL)
+    if match:
+        try:
+            polished = json.loads(f'"{match.group(1)}"', strict=False)
+            return PolishingOutput(original=original_input, polished=polished)
+        except json.JSONDecodeError:
+            pass
+
+    # Attempt 4: Fallback — treat raw text as polished output
     return PolishingOutput(
         original=original_input,
         polished=raw_text.strip()
