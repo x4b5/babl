@@ -56,13 +56,13 @@ Het doel van BABL is het omzetten van Limburgs dialect naar leesbaar standaard N
 
 ### 2.3 Proportionaliteit
 
-| Maatregel         | Toelichting                                                                 |
-| ----------------- | --------------------------------------------------------------------------- |
-| Dataminimalisatie | Alleen audio nodig voor transcriptie; wordt direct na verwerking verwijderd |
-| Lokale modus      | Gebruiker kan kiezen voor volledige lokale verwerking zonder dataoverdracht |
-| Geen accounts     | Geen gebruikersprofielen, geen login, geen persistente identificatie        |
-| Sessie-gebonden   | Alle data is gekoppeld aan een sessie-UUID, niet aan een persoon            |
-| EU-only API's     | Alle externe verwerkers gebruiken EU-datacenters                            |
+| Maatregel         | Toelichting                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| Dataminimalisatie | Alleen audio nodig voor transcriptie; bij AssemblyAI uiterlijk na 48 uur verwijderd |
+| Lokale modus      | Gebruiker kan kiezen voor volledige lokale verwerking zonder dataoverdracht         |
+| Geen accounts     | Geen gebruikersprofielen, geen login, geen persistente identificatie                |
+| Sessie-gebonden   | Alle data is gekoppeld aan een sessie-UUID, niet aan een persoon                    |
+| EU-only API's     | Alle externe verwerkers gebruiken EU-datacenters                                    |
 
 ---
 
@@ -92,7 +92,7 @@ Het doel van BABL is het omzetten van Limburgs dialect naar leesbaar standaard N
 
 - PII-redactie bij AssemblyAI (namen, telefoonnummers, e-mailadressen, geboortedata, medische termen)
 - Lokale modus beschikbaar als alternatief (geen data naar buiten)
-- Audio wordt direct na verwerking verwijderd
+- Audio wordt bij AssemblyAI uiterlijk na 48 uur verwijderd; transcriptie direct na ophalen
 - Expliciete toestemming via consent modal voor API-modus
 
 **Restrisico:** Laag — PII-redactie + lokale optie + auto-delete
@@ -110,10 +110,10 @@ Het doel van BABL is het omzetten van Limburgs dialect naar leesbaar standaard N
 
 - Beide verwerkers hebben SOC 2 Type II en ISO 27001 certificeringen
 - Verwerkersovereenkomsten (DPA) afgesloten
-- Data wordt niet persistent opgeslagen door verwerkers
+- Verwerkers bewaren tijdelijk: AssemblyAI-audio max. 48 uur, Mistral-tekst max. 30 dagen
 - TLS 1.2+ voor alle communicatie
 
-**Restrisico:** Zeer laag — geen persistente opslag bij verwerkers
+**Restrisico:** Laag — korte bewaartermijnen bij verwerkers
 
 #### R3: Ongeautoriseerde toegang tot audit logs
 

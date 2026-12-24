@@ -303,6 +303,9 @@ describe('sendAudio — API modus', () => {
 
 		expect(fetchMock.mock.calls[0][0]).toBe('/api/transcribe-api');
 		expect(fetchMock.mock.calls[1][0]).toBe('/api/transcribe-api/abc123');
+		// Na ophalen wordt de transcriptie bij AssemblyAI gewist
+		expect(fetchMock.mock.calls[3][0]).toBe('/api/transcribe-api/abc123');
+		expect(fetchMock.mock.calls[3][1].method).toBe('DELETE');
 		expect(s.raw).toContain('Klaar resultaat');
 		expect(s.raw).toContain('Dit transcript is automatisch gegenereerd');
 		expect(s.confidenceWords).toEqual([{ text: 'Klaar', confidence: 0.4 }]);

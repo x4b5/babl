@@ -82,9 +82,14 @@
 	// ── API Consent modal ────────────────────────────────────────
 	let showApiConsentModal = $state(false);
 	let pendingAction: (() => void) | null = $state(null);
+	let pendingStep: ApiStep = 'transcribe';
 
-	function needsApiConsent(): boolean {
-		return s.transcribeMode === 'api' && !apiConsent.isGranted;
+	type ApiStep = 'transcribe' | 'polish';
+
+	/** Toestemming is nodig zodra déze stap via internet loopt. */
+	function needsApiConsent(step: ApiStep): boolean {
+		const stepMode = step === 'transcribe' ? s.transcribeMode : s.mode;
+		return stepMode === 'api' && !apiConsent.isGranted;
 	}
 
 	function handleApiConsentGranted() {
@@ -107,13 +112,14 @@
 	}
 
 	/** Blokkeer een API-actie tot login + consent rond zijn. Geeft true als er een modal opende. */
-	function apiAccessGate(action: () => void): boolean {
+	function apiAccessGate(step: ApiStep, action: () => void): boolean {
+		pendingStep = step;
 		if (needsApiLogin()) {
 			pendingAction = action;
 			showApiLoginModal = true;
 			return true;
 		}
-		if (needsApiConsent()) {
+		if (needsApiConsent(step)) {
 			pendingAction = action;
 			showApiConsentModal = true;
 			return true;
@@ -128,7 +134,7 @@
 		pendingAction = null;
 		if (!action) return;
 		// Na login alsnog consent checken voordat de actie draait
-		if (needsApiConsent()) {
+		if (needsApiConsent(pendingStep)) {
 			pendingAction = action;
 			showApiConsentModal = true;
 			return;
@@ -481,7 +487,7 @@
 		if (s.status === 'recording' || s.status === 'paused') {
 			stopRecording();
 		} else if (s.status === 'idle') {
-			if (apiAccessGate(() => startRecording())) return;
+			if (apiAccessGate('transcribe', () => startRecording())) return;
 			startRecording();
 		} else if (s.status === 'preparing') {
 			setStatus('idle');
@@ -498,12 +504,17 @@
 	}
 
 	function onFileUpload(e: Event) {
-		if (apiAccessGate(() => handleFileUpload(e, transcriptionRefs, transcriptionCallbacks))) return;
+		if (
+			apiAccessGate('transcribe', () =>
+				handleFileUpload(e, transcriptionRefs, transcriptionCallbacks)
+			)
+		)
+			return;
 		handleFileUpload(e, transcriptionRefs, transcriptionCallbacks);
 	}
 
 	function onStartPolishing() {
-		if (apiAccessGate(() => startPolishing(polishingRefs, polishingCallbacks))) return;
+		if (apiAccessGate('polish', () => startPolishing(polishingRefs, polishingCallbacks))) return;
 		startPolishing(polishingRefs, polishingCallbacks);
 	}
 

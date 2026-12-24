@@ -23,7 +23,12 @@ import {
 	resetForTranscription
 } from '$lib/stores/transcribe.svelte';
 import { sendAudioApiSegmented } from './file-transcription';
-import { MAX_VERCEL_BODY_BYTES, tryParseJson, tryHandleApiError } from './api-error';
+import {
+	MAX_VERCEL_BODY_BYTES,
+	deleteRemoteTranscript,
+	tryParseJson,
+	tryHandleApiError
+} from './api-error';
 
 /** Build disclaimer with current date/time stamp. */
 function buildDisclaimer(type: 'transcript' | 'verslag'): string {
@@ -241,6 +246,7 @@ async function pollTranscription(
 					: 'Verwerken...'
 			);
 		} else if (result.status === 'completed') {
+			void deleteRemoteTranscript(transcriptId);
 			setRaw(result.text || '');
 			setLanguage(result.language || '');
 			if (result.words && Array.isArray(result.words)) {

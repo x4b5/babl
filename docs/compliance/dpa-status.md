@@ -17,7 +17,7 @@
 | **DPA-locatie**     | https://www.assemblyai.com/legal/dpa                                                       |
 | **Certificeringen** | SOC 2 Type II, ISO 27001                                                                   |
 | **Datacenter**      | Dublin, Ierland (EU)                                                                       |
-| **Data retentie**   | Audio wordt na verwerking verwijderd; geen persistente opslag                              |
+| **Data retentie**   | Audio max. 48 uur; transcriptie gewist na ophalen, anders max. 30 dagen                    |
 | **PII-redactie**    | Ja — namen, telefoonnummers, e-mailadressen, geboortedata, medische processen en condities |
 | **Subverwerkers**   | Zie AssemblyAI subprocessor list                                                           |
 | **Contactpersoon**  | privacy@assemblyai.com                                                                     |

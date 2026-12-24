@@ -1039,7 +1039,7 @@
 								<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
 								<span
 									><span class="text-white/80">Verwerking benoemen</span> — lokaal (niets verlaat je computer)
-									of via EU-servers (audio wordt na verwerking verwijderd).</span
+									of via EU-servers (audio wordt daar uiterlijk na 48 uur gewist).</span
 								>
 							</li>
 						</ul>
@@ -1049,7 +1049,8 @@
 						<p class="text-sm italic text-white/50">
 							"Ik wil dit gesprek opnemen om er een verslag van te maken. Ik gebruik daarvoor een
 							tool die de spraak omzet naar tekst. Alles blijft op mijn laptop / de audio wordt via
-							beveiligde EU-servers verwerkt en daarna verwijderd. Vind je dat goed?"
+							beveiligde EU-servers verwerkt en daar binnen enkele dagen tot weken gewist. Vind je
+							dat goed?"
 						</p>
 					</div>
 					<div class="rounded-xl border border-indigo-500/15 bg-indigo-500/5 p-4">
@@ -1137,7 +1138,7 @@
 							</li>
 							<li class="flex items-start gap-2">
 								<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
-								Audio wordt na verwerking verwijderd door de dienstverlener (<a
+								Audio wordt uiterlijk na 48 uur verwijderd door de dienstverlener (<a
 									href="https://www.assemblyai.com/legal/data-processing-addendum"
 									target="_blank"
 									rel="noopener noreferrer"
@@ -1256,13 +1257,13 @@
 							<span class="text-neon/70">Lokale modus:</span> data verlaat je computer niet. Alles
 							wordt verwerkt door programma's die op jouw machine draaien.<br />
 							<span class="text-indigo-400/70">API-modus:</span> audio wordt naar EU-servers
-							gestuurd voor verwerking en direct daarna verwijderd door de aanbieder (<a
+							gestuurd en daar uiterlijk na 48 uur gewist (<a
 								href="https://www.assemblyai.com/legal/data-processing-addendum"
 								target="_blank"
 								rel="noopener noreferrer"
 								class="text-indigo-400/60 underline decoration-indigo-400/20 underline-offset-2 hover:text-indigo-400 transition-colors"
 								>DPA</a
-							>). Er wordt niets bewaard.
+							>). Mistral kan tekst tot 30 dagen bewaren om misbruik op te sporen.
 						</p>
 					</div>
 

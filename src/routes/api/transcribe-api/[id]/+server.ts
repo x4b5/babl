@@ -6,6 +6,23 @@ export const config = {
 	maxDuration: 30
 };
 
+/** Wis een opgehaalde transcriptie bij AssemblyAI (dataminimalisatie). */
+export const DELETE: RequestHandler = async ({ params }) => {
+	const apiKey = env.ASSEMBLYAI_API_KEY;
+	if (!apiKey || !/^[a-z0-9-]+$/i.test(params.id)) {
+		return new Response(null, { status: 400 });
+	}
+	try {
+		const { AssemblyAI } = await import('assemblyai');
+		const client = new AssemblyAI({ apiKey, baseUrl: ASSEMBLYAI_EU_BASE_URL });
+		await client.transcripts.delete(params.id);
+		return new Response(null, { status: 204 });
+	} catch (e) {
+		console.error('[transcribe-api/[id]] delete error:', e instanceof Error ? e.message : e);
+		return new Response(null, { status: 502 });
+	}
+};
+
 export const GET: RequestHandler = async ({ params }) => {
 	const apiKey = env.ASSEMBLYAI_API_KEY;
 	if (!apiKey) {

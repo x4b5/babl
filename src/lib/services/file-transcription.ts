@@ -17,7 +17,12 @@ import {
 	getTranscribeState
 } from '$lib/stores/transcribe.svelte';
 import type { TranscriptionCallbacks } from './transcription';
-import { MAX_VERCEL_BODY_BYTES, tryParseJson, tryHandleApiError } from './api-error';
+import {
+	MAX_VERCEL_BODY_BYTES,
+	deleteRemoteTranscript,
+	tryParseJson,
+	tryHandleApiError
+} from './api-error';
 
 /** Check if a blob is WebM — covers audio/webm, video/webm, and empty type with .webm name. */
 function isWebm(blob: Blob): boolean {
@@ -167,6 +172,7 @@ async function pollSegment(
 		} else if (result.status === 'processing') {
 			setApiStatus(`Deel ${segNum}/${totalSegs}: verwerken...`);
 		} else if (result.status === 'completed') {
+			void deleteRemoteTranscript(transcriptId);
 			return {
 				text: result.text || '',
 				language: result.language || '',

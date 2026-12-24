@@ -3,6 +3,7 @@
  */
 
 import type { ErrorType } from '$lib/utils/error-types';
+import { MISTRAL_EU_BASE_URL } from '$lib/config/models';
 
 export function classifyError(e: unknown): { errorType: ErrorType; retryAfter?: number } {
 	if (e && typeof e === 'object') {
@@ -91,7 +92,7 @@ export async function* polishChunkMistralStream(
 	systemPrompt: string
 ): AsyncGenerator<string> {
 	const { Mistral } = await import('@mistralai/mistralai');
-	const client = new Mistral({ apiKey });
+	const client = new Mistral({ apiKey, serverURL: MISTRAL_EU_BASE_URL });
 	const userPrompt = buildMistralPrompt(chunk, detectedLang, fullContext);
 	const wordCount = chunk.split(/\s+/).length;
 	const maxTokens = Math.max(512, wordCount * 2);

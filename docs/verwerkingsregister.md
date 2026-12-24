@@ -59,7 +59,7 @@
 | **Grondslag**                    | Toestemming (art. 6 lid 1 sub a AVG) — expliciete consent via ApiConsentModal                                              |
 | **Categorieen betrokkenen**      | Gebruikers, sprekers in opnames                                                                                            |
 | **Categorieen persoonsgegevens** | Stemgeluid (input), getranscribeerde tekst (output)                                                                        |
-| **Bewaartermijn**                | Audio wordt door AssemblyAI verwijderd na verwerking. Transcriptie alleen in browsersessie.                                |
+| **Bewaartermijn**                | Audio bij AssemblyAI max. 48 uur. Transcriptie daar gewist na ophalen, anders max. 30 dagen.                               |
 | **Verwerker**                    | AssemblyAI Inc.                                                                                                            |
 | **Verwerkersovereenkomst**       | Ja — zie AssemblyAI DPA                                                                                                    |
 | **Datacenter**                   | Dublin, Ierland (EU)                                                                                                       |

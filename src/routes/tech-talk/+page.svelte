@@ -1267,11 +1267,12 @@ ${contentEl.innerHTML
 
 				<div class="space-y-3">
 					<div class="rounded-lg bg-white/5 border border-white/10 p-4">
-						<h3 class="text-sm font-medium text-white/70 mb-2">Nul permanente opslag</h3>
+						<h3 class="text-sm font-medium text-white/70 mb-2">Geen eigen serveropslag</h3>
 						<p class="text-xs leading-relaxed text-white/50">
-							Audio en transcripties worden nergens opgeslagen. Niet op de server, niet in een
-							database. Alles bestaat alleen in het werkgeheugen tijdens de verwerking en in je
-							browser-tab. Sluit de tab en alles is weg.
+							BABL heeft geen database met audio of tekst. In API-modus bewaren de aanbieders data
+							wel tijdelijk. AssemblyAI wist de geüploade audio uiterlijk na 48 uur; BABL laat de
+							transcriptie daar wissen zodra jij hem hebt. Mistral kan tekst tot 30 dagen bewaren om
+							misbruik op te sporen.
 						</p>
 					</div>
 
@@ -1279,8 +1280,11 @@ ${contentEl.innerHTML
 						<h3 class="text-sm font-medium text-white/70 mb-2">EU-only dataflow</h3>
 						<p class="text-xs leading-relaxed text-white/50">
 							In API-modus gaat data uitsluitend naar EU-servers. AssemblyAI verwerkt in Dublin
-							(Ierland), Mistral AI draait op EU-servers, PostHog analytics draait op
-							<span class="font-mono text-white/40">eu.posthog.com</span>. Geen data verlaat de EU.
+							(Ierland), Mistral AI via het EU-adres <span class="font-mono text-white/40"
+								>api.eu.mistral.ai</span
+							>, PostHog analytics draait op
+							<span class="font-mono text-white/40">eu.posthog.com</span>. Account- en
+							facturatiegegevens vallen hier niet onder.
 						</p>
 					</div>
 
