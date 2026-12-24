@@ -1,16 +1,9 @@
 import { json } from '@sveltejs/kit';
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
 import { createToken } from '../../../hooks.server';
-import { isRateLimited } from '$lib/server/rate-limit';
-
-/** Constant-time wachtwoordvergelijking (geen lengte-lek dankzij sha256). */
-function passwordMatches(input: string, password: string): boolean {
-	const a = createHash('sha256').update(input).digest();
-	const b = createHash('sha256').update(password).digest();
-	return timingSafeEqual(a, b);
-}
+import { isLoginRateLimited } from '$lib/server/rate-limit';
+import { passwordMatches } from '$lib/server/password';
 
 /**
  * Login voor de desktop-app (Tauri): valideert het wachtwoord en geeft een
@@ -22,8 +15,7 @@ function passwordMatches(input: string, password: string): boolean {
  * brute-force — los van de algemene API-limiet.
  */
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
-	const ip = getClientAddress();
-	if (isRateLimited(ip, 5)) {
+	if (isLoginRateLimited(getClientAddress())) {
 		return json(
 			{ error: 'Te veel pogingen. Wacht even.', error_type: 'rate_limit' },
 			{ status: 429 }

@@ -37,7 +37,11 @@ const PUBLIC_PATHS = [
 	'/cookies',
 	'/voorwaarden',
 	'/verwerkingsovereenkomst',
-	'/about'
+	'/about',
+	'/faq',
+	'/begrippen',
+	'/modellen',
+	'/tech-talk'
 ];
 
 // De desktop-app (Tauri) draait onder een eigen origin en authenticeert met een

@@ -57,6 +57,7 @@
 
 	// API Consent
 	import { getApiConsentState, loadApiConsent } from '$lib/stores/api-consent.svelte';
+	import { getConsentState, loadConsent } from '$lib/stores/consent.svelte';
 
 	// Store
 	import {
@@ -83,6 +84,7 @@
 
 	const s = getTranscribeState();
 	const apiConsent = getApiConsentState();
+	const cookieConsent = getConsentState();
 
 	// ── API Consent modal ────────────────────────────────────────
 	let showApiConsentModal = $state(false);
@@ -322,9 +324,12 @@
 		checkBackendHealth();
 		pruneRecordings(3).catch(() => {});
 		loadApiConsent();
+		loadConsent(); // de layout laadt dit pas ná deze pagina
 		// Nieuwe gebruiker (nog geen keuze gemaakt) in API-modus:
 		// toon de consent-pop-up direct bij het openen van de app.
-		if (s.transcribeMode === 'api' && apiConsent.isPending) {
+		// Staat de cookievraag nog open, dan volgt deze pas bij de eerste opname:
+		// twee vragen over elkaar heen leest niemand.
+		if (s.transcribeMode === 'api' && apiConsent.isPending && !cookieConsent.isPending) {
 			showApiConsentModal = true;
 		}
 	});
@@ -693,18 +698,20 @@
 
 		<PrivacyFooter />
 	</div>
-
-	<ApiConsentModal
-		visible={showApiConsentModal}
-		onConsent={handleApiConsentGranted}
-		onDeny={handleApiConsentDenied}
-	/>
-
-	<ApiLoginModal
-		visible={showApiLoginModal}
-		onSuccess={handleApiLoginSuccess}
-		onCancel={handleApiLoginCancel}
-	/>
-
-	<SetupWizard onClose={() => checkBackendHealth()} />
 </div>
+
+<!-- Vensters staan buiten .bg-dark-gradient: die zet elk direct kind op position: relative,
+     waardoor ze onderaan de pagina belandden in plaats van over het scherm. -->
+<ApiConsentModal
+	visible={showApiConsentModal}
+	onConsent={handleApiConsentGranted}
+	onDeny={handleApiConsentDenied}
+/>
+
+<ApiLoginModal
+	visible={showApiLoginModal}
+	onSuccess={handleApiLoginSuccess}
+	onCancel={handleApiLoginCancel}
+/>
+
+<SetupWizard onClose={() => checkBackendHealth()} />

@@ -44,6 +44,13 @@
 				>
 					Onjuist wachtwoord
 				</div>
+			{:else if form?.rateLimited}
+				<div
+					class="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-amber-300 text-sm animate-slide-up"
+					role="alert"
+				>
+					Te veel pogingen. Wacht een minuut en probeer het opnieuw.
+				</div>
 			{/if}
 
 			<label for="password" class="mb-2 block text-xs font-medium text-white/60">Wachtwoord</label>

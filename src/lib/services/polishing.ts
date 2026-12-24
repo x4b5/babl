@@ -13,6 +13,7 @@ import {
 import type { ErrorType } from '$lib/utils/error-types';
 import { rateLimitMessage, RATE_LIMIT_EXHAUSTED } from '$lib/utils/error-types';
 import { apiFetch } from '$lib/config';
+import { tryParseJson } from './api-error';
 import {
 	LOCAL_BACKEND_URL,
 	SSE_STALL_TIMEOUT_MS,
@@ -184,6 +185,11 @@ async function fetchPolishing(
 				setErrorType('rate_limit');
 				const retryAfter = parseInt(resp.headers.get('Retry-After') || '3', 10);
 				startCountdown(Math.max(1, retryAfter), refs, callbacks);
+			} else if (resp.status === 400) {
+				// Bijvoorbeeld een te lange tekst: de server legt uit wat er mis is
+				const errorBody = await tryParseJson(resp);
+				setErrorType('server_error');
+				setError(errorBody?.error || getUserMessage('server_error'));
 			} else {
 				handleCaughtError(new Error(`HTTP ${resp.status}`));
 			}
