@@ -441,3 +441,4 @@
 | 2026-12-24 | 09:12     | 09:14    | .03         | `0aa85cc`   | fix(polijsten): geen dubbele of afgekapte tekst en juiste sprekers bij lange opnames                                            |
 | 2026-12-24 | 09:14     | 09:15    | .02         | `a4496f8`   | fix(verwerking): toon een melding bij vastlopers en maak annuleren mogelijk                                                     |
 | 2026-12-24 | 09:15     | 09:16    | 0           | `1acf0fc`   | fix(inloggen): beperk inlogpogingen en zet het toestemmingsvenster goed in beeld                                                |
+| 2026-12-24 | 09:16     | 09:19    | .04         | `39a9ae3`   | docs: overdracht bijwerken en titel van het toestemmingsvenster in beeld houden                                                 |
