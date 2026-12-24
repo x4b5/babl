@@ -37,7 +37,11 @@ const PUBLIC_PATHS = [
 	'/cookies',
 	'/voorwaarden',
 	'/verwerkingsovereenkomst',
-	'/about'
+	'/about',
+	'/faq',
+	'/begrippen',
+	'/modellen',
+	'/tech-talk'
 ];
 
 // De desktop-app (Tauri) draait onder een eigen origin en authenticeert met een
@@ -122,8 +126,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 		(!!headerToken && verifyToken(headerToken, password));
 
 	if (validToken) {
-		// Rate limit API routes
-		if (path.startsWith('/api/') && path !== '/api/health') {
+		// Rate limit API routes. DELETE (transcriptie wissen) telt niet mee: dat is goedkoop
+		// en mag het ophalen van een volgend deel niet blokkeren.
+		if (path.startsWith('/api/') && path !== '/api/health' && event.request.method !== 'DELETE') {
 			const maxPerMinute = parseInt(env.RATE_LIMIT_PER_MINUTE || '20', 10);
 			const ip = event.getClientAddress();
 			if (isRateLimited(ip, maxPerMinute)) {

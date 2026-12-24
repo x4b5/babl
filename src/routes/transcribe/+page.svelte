@@ -26,7 +26,12 @@
 
 	// Services
 	import { sendAudio } from '$lib/services/transcription';
-	import { startLiveTranscription, stopLiveTranscription } from '$lib/services/live-transcription';
+	import {
+		startLiveTranscription,
+		stopLiveTranscription,
+		pauseLiveTranscription,
+		resumeLiveTranscription
+	} from '$lib/services/live-transcription';
 	import { startPolishing, handleErrorEvent } from '$lib/services/polishing';
 	import {
 		startRealtimeStream,
@@ -52,6 +57,7 @@
 
 	// API Consent
 	import { getApiConsentState, loadApiConsent } from '$lib/stores/api-consent.svelte';
+	import { getConsentState, loadConsent } from '$lib/stores/consent.svelte';
 
 	// Store
 	import {
@@ -60,6 +66,7 @@
 		RECORDING_MAX_SECONDS,
 		setStatus,
 		setCountdown,
+		resetAfterCancel,
 		setError,
 		setErrorType,
 		setElapsed,
@@ -71,20 +78,25 @@
 		setMode,
 		setReportLength,
 		setTranscribeMode,
-		setApiStreamMode,
 		setSavedRecordingId,
 		setSavedRecordingMimeType
 	} from '$lib/stores/transcribe.svelte';
 
 	const s = getTranscribeState();
 	const apiConsent = getApiConsentState();
+	const cookieConsent = getConsentState();
 
 	// ── API Consent modal ────────────────────────────────────────
 	let showApiConsentModal = $state(false);
 	let pendingAction: (() => void) | null = $state(null);
+	let pendingStep: ApiStep = 'transcribe';
 
-	function needsApiConsent(): boolean {
-		return s.transcribeMode === 'api' && !apiConsent.isGranted;
+	type ApiStep = 'transcribe' | 'polish';
+
+	/** Toestemming is nodig zodra déze stap via internet loopt. */
+	function needsApiConsent(step: ApiStep): boolean {
+		const stepMode = step === 'transcribe' ? s.transcribeMode : s.mode;
+		return stepMode === 'api' && !apiConsent.isGranted;
 	}
 
 	function handleApiConsentGranted() {
@@ -107,13 +119,14 @@
 	}
 
 	/** Blokkeer een API-actie tot login + consent rond zijn. Geeft true als er een modal opende. */
-	function apiAccessGate(action: () => void): boolean {
+	function apiAccessGate(step: ApiStep, action: () => void): boolean {
+		pendingStep = step;
 		if (needsApiLogin()) {
 			pendingAction = action;
 			showApiLoginModal = true;
 			return true;
 		}
-		if (needsApiConsent()) {
+		if (needsApiConsent(step)) {
 			pendingAction = action;
 			showApiConsentModal = true;
 			return true;
@@ -128,7 +141,7 @@
 		pendingAction = null;
 		if (!action) return;
 		// Na login alsnog consent checken voordat de actie draait
-		if (needsApiConsent()) {
+		if (needsApiConsent(pendingStep)) {
 			pendingAction = action;
 			showApiConsentModal = true;
 			return;
@@ -177,7 +190,8 @@
 			retry_after?: number;
 			message?: string;
 		}) => {
-			handleErrorEvent(event, polishingRefs, polishingCallbacks);
+			// Zonder retry_after: de automatische herhaling hoort bij polijsten, niet bij transcriptie
+			handleErrorEvent({ ...event, retry_after: undefined }, polishingRefs, polishingCallbacks);
 		}
 	};
 
@@ -206,16 +220,6 @@
 		},
 		get apiPollController() {
 			return apiPollController;
-		}
-	};
-
-	// Lazy refs: live-transcriptie leest altijd de actuele recorder en chunks
-	const liveRefs = {
-		get chunks() {
-			return chunks;
-		},
-		get mediaRecorder() {
-			return mediaRecorder;
 		}
 	};
 
@@ -320,9 +324,12 @@
 		checkBackendHealth();
 		pruneRecordings(3).catch(() => {});
 		loadApiConsent();
+		loadConsent(); // de layout laadt dit pas ná deze pagina
 		// Nieuwe gebruiker (nog geen keuze gemaakt) in API-modus:
 		// toon de consent-pop-up direct bij het openen van de app.
-		if (s.transcribeMode === 'api' && apiConsent.isPending) {
+		// Staat de cookievraag nog open, dan volgt deze pas bij de eerste opname:
+		// twee vragen over elkaar heen leest niemand.
+		if (s.transcribeMode === 'api' && apiConsent.isPending && !cookieConsent.isPending) {
 			showApiConsentModal = true;
 		}
 	});
@@ -392,6 +399,7 @@
 			streamStallTimer: getStreamStallTimer()
 		});
 		stopRealtimeStream();
+		stopLiveTranscription();
 		stream = undefined;
 		transcribeController = undefined;
 		polishingController = undefined;
@@ -434,10 +442,8 @@
 			await processRecording({
 				chunks,
 				mimeType,
-				useRealtimeStream,
 				transcriptionRefs,
-				transcriptionCallbacks,
-				onClearSavedRecording: clearSavedRecording
+				transcriptionCallbacks
 			});
 		};
 
@@ -447,7 +453,7 @@
 		if (useRealtimeStream) {
 			startRealtimeStream();
 		} else if (s.transcribeMode === 'local' && s.localAvailable) {
-			startLiveTranscription(liveRefs, liveCallbacks);
+			startLiveTranscription(micStream, liveCallbacks);
 		}
 	}
 
@@ -464,6 +470,7 @@
 	function pauseRecording() {
 		if (mediaRecorder && mediaRecorder.state === 'recording') {
 			mediaRecorder.pause();
+			pauseLiveTranscription();
 			waveformRefs = pauseWaveform(waveformRefs);
 			setStatus('paused');
 		}
@@ -472,6 +479,7 @@
 	function resumeRecording() {
 		if (mediaRecorder && mediaRecorder.state === 'paused') {
 			mediaRecorder.resume();
+			resumeLiveTranscription();
 			waveformRefs = resumeWaveform(waveformRefs);
 			setStatus('recording');
 		}
@@ -481,12 +489,19 @@
 		if (s.status === 'recording' || s.status === 'paused') {
 			stopRecording();
 		} else if (s.status === 'idle') {
-			if (apiAccessGate(() => startRecording())) return;
+			if (apiAccessGate('transcribe', () => startRecording())) return;
 			startRecording();
 		} else if (s.status === 'preparing') {
 			setStatus('idle');
 			setCountdown(0);
 		}
+	}
+
+	function cancelProcessing() {
+		transcribeController?.abort();
+		apiPollController?.abort();
+		polishingController?.abort();
+		resetAfterCancel();
 	}
 
 	function pauseResumeRecording() {
@@ -498,12 +513,17 @@
 	}
 
 	function onFileUpload(e: Event) {
-		if (apiAccessGate(() => handleFileUpload(e, transcriptionRefs, transcriptionCallbacks))) return;
+		if (
+			apiAccessGate('transcribe', () =>
+				handleFileUpload(e, transcriptionRefs, transcriptionCallbacks)
+			)
+		)
+			return;
 		handleFileUpload(e, transcriptionRefs, transcriptionCallbacks);
 	}
 
 	function onStartPolishing() {
-		if (apiAccessGate(() => startPolishing(polishingRefs, polishingCallbacks))) return;
+		if (apiAccessGate('polish', () => startPolishing(polishingRefs, polishingCallbacks))) return;
 		startPolishing(polishingRefs, polishingCallbacks);
 	}
 
@@ -541,6 +561,7 @@
 			estimatedTranscribeCost={s.estimatedTranscribeCost}
 			onToggleRecording={toggleRecording}
 			onPauseResume={pauseResumeRecording}
+			onCancel={cancelProcessing}
 			{onFileUpload}
 		/>
 
@@ -548,14 +569,12 @@
 			<SettingsPanel
 				transcribeMode={s.transcribeMode}
 				polishMode={s.mode}
-				apiStreamMode={s.apiStreamMode}
 				localAvailable={s.localAvailable}
 				assemblyAvailable={s.assemblyAvailable}
 				ollamaAvailable={s.ollamaAvailable}
 				mistralAvailable={s.mistralAvailable}
 				onTranscribeModeChange={(v) => setTranscribeMode(v)}
 				onPolishModeChange={(v) => setMode(v)}
-				onApiStreamModeChange={(v) => setApiStreamMode(v)}
 				onOpenSetupWizard={handleOpenSetupWizard}
 				onOpenOllamaWizard={handleOpenOllamaWizard}
 			/>
@@ -594,6 +613,17 @@
 						onToggleExpand={() => setPolishedExpanded(!s.polishedExpanded)}
 					/>
 				</div>
+
+				{#if s.status === 'polishing'}
+					<div class="text-center">
+						<button
+							onclick={cancelProcessing}
+							class="glass rounded-full border border-white/10 px-5 py-2 text-sm text-white/60 transition-all duration-200 hover:border-white/20 hover:text-white/90"
+						>
+							Annuleren
+						</button>
+					</div>
+				{/if}
 
 				{#if s.raw && s.status === 'idle' && !s.error}
 					<div class="flex flex-col items-center gap-3">
@@ -668,18 +698,20 @@
 
 		<PrivacyFooter />
 	</div>
-
-	<ApiConsentModal
-		visible={showApiConsentModal}
-		onConsent={handleApiConsentGranted}
-		onDeny={handleApiConsentDenied}
-	/>
-
-	<ApiLoginModal
-		visible={showApiLoginModal}
-		onSuccess={handleApiLoginSuccess}
-		onCancel={handleApiLoginCancel}
-	/>
-
-	<SetupWizard onClose={() => checkBackendHealth()} />
 </div>
+
+<!-- Vensters staan buiten .bg-dark-gradient: die zet elk direct kind op position: relative,
+     waardoor ze onderaan de pagina belandden in plaats van over het scherm. -->
+<ApiConsentModal
+	visible={showApiConsentModal}
+	onConsent={handleApiConsentGranted}
+	onDeny={handleApiConsentDenied}
+/>
+
+<ApiLoginModal
+	visible={showApiLoginModal}
+	onSuccess={handleApiLoginSuccess}
+	onCancel={handleApiLoginCancel}
+/>
+
+<SetupWizard onClose={() => checkBackendHealth()} />

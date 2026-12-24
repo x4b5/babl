@@ -25,7 +25,7 @@
 	$effect(() => {
 		if (visible && dialogEl) {
 			const first = dialogEl.querySelector<HTMLElement>('button, a[href]');
-			first?.focus();
+			first?.focus({ preventScroll: true }); // anders scrolt de titel op mobiel uit beeld
 		}
 	});
 
@@ -111,18 +111,24 @@
 			<li class="flex items-start gap-2">
 				<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500/60"></span>
 				<span
-					><span class="font-medium text-white/80">Tekst</span> naar Mistral AI (EU-servers, Parijs)</span
+					><span class="font-medium text-white/80">Tekst</span> naar Mistral AI (EU-servers)</span
 				>
 			</li>
 			<li class="flex items-start gap-2">
 				<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>
 				<span
-					>PII-redactie actief — namen, nummers en medische gegevens worden automatisch verwijderd</span
+					>Bij transcriptie via internet worden namen, nummers en medische gegevens zo goed mogelijk
+					automatisch weggelaten. Transcribeer je lokaal en polijst je via internet, dan gaat de
+					tekst ongewijzigd naar Mistral</span
 				>
 			</li>
 			<li class="flex items-start gap-2">
 				<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>
-				<span>Geen opslag van audio of tekst na verwerking</span>
+				<span
+					>AssemblyAI wist de geüploade audio uiterlijk na 48 uur; BABL laat de transcriptie daar
+					wissen zodra jij hem hebt. Mistral kan tekst tot 30 dagen bewaren om misbruik op te
+					sporen.</span
+				>
 			</li>
 			<li class="flex items-start gap-2">
 				<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>

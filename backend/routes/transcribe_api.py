@@ -107,6 +107,14 @@ async def transcribe_api(
                 logger.info("AssemblyAI starting transcription...")
                 transcript = transcriber.transcribe(tmp_path, config=config)
 
+                # Wis de transcriptie direct bij AssemblyAI (dataminimalisatie, best effort);
+                # het resultaat staat al in het transcript-object.
+                try:
+                    if transcript.id:
+                        aai.Transcript.delete_by_id(transcript.id)
+                except Exception as de:
+                    logger.warning("AssemblyAI transcript delete failed: %s", type(de).__name__)
+
                 if transcript.status == aai.TranscriptStatus.error:
                     loop.call_soon_threadsafe(
                         queue.put_nowait,
@@ -230,7 +238,12 @@ async def transcribe_api(
 
         loop.run_in_executor(None, _assemblyai_worker)
         while True:
-            item = await queue.get()
+            # Levenstekens tijdens het (lange) wachten, anders breekt de browser de stream af
+            try:
+                item = await asyncio.wait_for(queue.get(), timeout=3.0)
+            except asyncio.TimeoutError:
+                yield f"data: {json.dumps({'type': 'progress', 'message': 'Verwerken...'})}\n\n"
+                continue
             if item is None:
                 break
             yield item

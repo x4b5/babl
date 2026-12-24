@@ -117,6 +117,8 @@
 	/** Check if the raw text contains speaker labels */
 	let hasSpeakers = $derived(raw.includes('Spreker '));
 	let speakerBlocks = $derived(hasSpeakers ? parseSpeakerBlocks(raw) : []);
+	/** Labels als A2 of B3: opname in delen verwerkt (zie merge-segments.ts) */
+	let hasNumberedParts = $derived(speakerBlocks.some((b) => /^[A-Z]\d+$/.test(b.speaker)));
 	let uniqueSpeakers = $derived([...new Set(speakerBlocks.map((b) => b.speaker).filter(Boolean))]);
 
 	// Inline rename state
@@ -307,6 +309,13 @@
 		aria-label="Onderwerp"
 		class="mb-2 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 placeholder-white/30 outline-none focus:ring-1 focus:ring-neon/30 transition-all duration-200"
 	/>
+
+	{#if hasNumberedParts}
+		<p class="mb-2 text-xs text-white/50">
+			Je opname is in delen verwerkt. BABL weet niet of Spreker A en Spreker A2 dezelfde persoon
+			zijn. Voeg ze hieronder samen als dat zo is.
+		</p>
+	{/if}
 
 	<!-- Speaker rename tags -->
 	{#if hasSpeakers && uniqueSpeakers.length > 0}

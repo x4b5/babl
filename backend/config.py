@@ -40,6 +40,8 @@ ASSEMBLYAI_API_KEY = os.environ.get("ASSEMBLYAI_API_KEY", "")
 ASSEMBLYAI_BASE_URL = "https://api.eu.assemblyai.com"
 # EU-datazone voor real-time streaming (v3) — zelfde privacybelofte als hierboven
 ASSEMBLYAI_STREAMING_HOST = "streaming.eu.assemblyai.com"
+# EU-endpoint: het standaardadres (api.mistral.ai) garandeert geen verwerkingslocatie
+MISTRAL_BASE_URL = "https://api.eu.mistral.ai"
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_MODELS = {
     "light": "mistral-small-latest",
@@ -56,7 +58,7 @@ def get_mistral_client():
     if _mistral_client is None and MISTRAL_API_KEY:
         from mistralai.client import Mistral
 
-        _mistral_client = Mistral(api_key=MISTRAL_API_KEY)
+        _mistral_client = Mistral(api_key=MISTRAL_API_KEY, server_url=MISTRAL_BASE_URL)
     return _mistral_client
 
 

@@ -46,3 +46,10 @@ export function isRateLimited(ip: string, maxPerMinute: number): boolean {
 	windows.set(ip, entry);
 	return false;
 }
+
+const LOGIN_ATTEMPTS_PER_MINUTE = 5;
+
+/** Strenge limiet op inlogpogingen (web en desktop samen), los van gewone API-verzoeken. */
+export function isLoginRateLimited(ip: string): boolean {
+	return isRateLimited(`login:${ip}`, LOGIN_ATTEMPTS_PER_MINUTE);
+}

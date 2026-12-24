@@ -13,9 +13,11 @@ import {
 import type { ErrorType } from '$lib/utils/error-types';
 import { rateLimitMessage, RATE_LIMIT_EXHAUSTED } from '$lib/utils/error-types';
 import { apiFetch } from '$lib/config';
+import { tryParseJson } from './api-error';
 import {
 	LOCAL_BACKEND_URL,
 	SSE_STALL_TIMEOUT_MS,
+	LOCAL_SSE_STALL_TIMEOUT_MS,
 	MAX_AUTO_RETRIES,
 	getTranscribeState,
 	setError,
@@ -87,11 +89,14 @@ function startCountdown(seconds: number, refs: PolishingRefs, callbacks: Polishi
 			callbacks.setCountdownInterval(undefined);
 			setError('');
 			setErrorType('');
+			// Intussen iets anders gestart (nieuwe opname)? Dan niet alsnog polijsten
+			if (s.status !== 'idle' || !s.raw) return;
 			setRetryCount(s.retryCount + 1);
-			if (s.retryCount + 1 <= MAX_AUTO_RETRIES) {
+			if (s.retryCount <= MAX_AUTO_RETRIES) {
 				// Verse start: eventuele gedeeltelijke output van de mislukte poging wissen
 				setPolished('');
-				fetchPolishing(s.raw, s.lang, s.quality, refs, callbacks);
+				setStatus('polishing');
+				fetchPolishing(stripDisclaimer(s.raw), s.lang, s.quality, refs, callbacks);
 			} else {
 				setError(RATE_LIMIT_EXHAUSTED);
 				setErrorType('rate_limit');
@@ -180,6 +185,11 @@ async function fetchPolishing(
 				setErrorType('rate_limit');
 				const retryAfter = parseInt(resp.headers.get('Retry-After') || '3', 10);
 				startCountdown(Math.max(1, retryAfter), refs, callbacks);
+			} else if (resp.status === 400) {
+				// Bijvoorbeeld een te lange tekst: de server legt uit wat er mis is
+				const errorBody = await tryParseJson(resp);
+				setErrorType('server_error');
+				setError(errorBody?.error || getUserMessage('server_error'));
 			} else {
 				handleCaughtError(new Error(`HTTP ${resp.status}`));
 			}
@@ -190,7 +200,7 @@ async function fetchPolishing(
 		let streamError = false;
 		await readSSEStream(resp, {
 			controller,
-			stallTimeoutMs: SSE_STALL_TIMEOUT_MS,
+			stallTimeoutMs: body.mode === 'api' ? SSE_STALL_TIMEOUT_MS : LOCAL_SSE_STALL_TIMEOUT_MS,
 			onEvent: (event) => {
 				if (event.type === 'token') {
 					appendPolished(event.text as string);

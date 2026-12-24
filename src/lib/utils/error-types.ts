@@ -10,7 +10,7 @@ export type ErrorType =
 
 export const ERROR_MESSAGES: Record<ErrorType, string> = {
 	rate_limit: 'Overbelast. Even geduld.',
-	timeout: 'Duurt te lang — probeer een korter fragment.',
+	timeout: 'Er kwam te lang geen antwoord. Probeer het opnieuw of kies een korter fragment.',
 	upstream_disconnect: 'De dienst is even niet bereikbaar. Probeer het zo opnieuw.',
 	network_error: 'Geen internetverbinding. Controleer je verbinding en probeer opnieuw.',
 	server_error: 'Verwerking niet gelukt — probeer opnieuw.',

@@ -7,6 +7,7 @@ import { readSSEStream } from '$lib/utils/sse-reader';
 import { getUserMessage, isAbortError, handleCaughtError } from '$lib/utils/error-classifier';
 import type { ErrorType } from '$lib/utils/error-types';
 import { apiFetch } from '$lib/config';
+import { sleep } from '$lib/utils/sleep';
 import {
 	LOCAL_BACKEND_URL,
 	SSE_STALL_TIMEOUT_MS,
@@ -23,7 +24,12 @@ import {
 	resetForTranscription
 } from '$lib/stores/transcribe.svelte';
 import { sendAudioApiSegmented } from './file-transcription';
-import { MAX_VERCEL_BODY_BYTES, tryParseJson, tryHandleApiError } from './api-error';
+import {
+	MAX_VERCEL_BODY_BYTES,
+	deleteRemoteTranscript,
+	tryParseJson,
+	tryHandleApiError
+} from './api-error';
 
 /** Build disclaimer with current date/time stamp. */
 function buildDisclaimer(type: 'transcript' | 'verslag'): string {
@@ -206,7 +212,7 @@ async function pollTranscription(
 		if (Date.now() - startTime > MAX_POLL_TIME) {
 			throw new Error('Transcriptie duurde te lang (>60 min).');
 		}
-		await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+		await sleep(POLL_INTERVAL, controller.signal);
 		const pollResp = await apiFetch(`/api/transcribe-api/${transcriptId}`, {
 			signal: controller.signal
 		});
@@ -241,6 +247,7 @@ async function pollTranscription(
 					: 'Verwerken...'
 			);
 		} else if (result.status === 'completed') {
+			void deleteRemoteTranscript(transcriptId);
 			setRaw(result.text || '');
 			setLanguage(result.language || '');
 			if (result.words && Array.isArray(result.words)) {

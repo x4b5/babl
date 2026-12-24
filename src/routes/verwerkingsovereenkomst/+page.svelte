@@ -90,23 +90,24 @@
 							<tr class="border-b border-white/5">
 								<td class="py-2 pr-4 font-medium text-white/70">Audio</td>
 								<td class="py-2 pr-4">Opgenomen via microfoon of upload</td>
-								<td class="py-2">Alleen tijdens verwerking</td>
+								<td class="py-2">BABL: tijdens verwerking. AssemblyAI: max. 48 uur</td>
 							</tr>
 							<tr class="border-b border-white/5">
 								<td class="py-2 pr-4 font-medium text-white/70">Ruwe tekst</td>
 								<td class="py-2 pr-4">Resultaat van spraak-naar-tekst</td>
-								<td class="py-2">Sessieduur</td>
+								<td class="py-2">BABL: sessieduur. Mistral (API): max. 30 dagen</td>
 							</tr>
 							<tr>
 								<td class="py-2 pr-4 font-medium text-white/70">Gepolijste tekst</td>
 								<td class="py-2 pr-4">Resultaat van het polijsten van dialect</td>
-								<td class="py-2">Sessieduur</td>
+								<td class="py-2">BABL: sessieduur. Mistral (API): max. 30 dagen</td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 				<p class="mt-3 text-xs text-white/50">
-					Geen van deze gegevens wordt persistent opgeslagen op een server.
+					BABL slaat deze gegevens zelf niet op een server op. In API-modus bewaren de subverwerkers
+					ze tijdelijk.
 				</p>
 			</section>
 
@@ -129,7 +130,7 @@
 						<h3 class="mb-2 text-sm font-semibold text-indigo-400/80">API-modus</h3>
 						<ul class="space-y-1.5 text-sm text-white/60">
 							<li>AssemblyAI (datacenter Dublin, Ierland)</li>
-							<li>Mistral AI (EU-servers, Parijs)</li>
+							<li>Mistral AI (EU-servers)</li>
 							<li class="font-medium text-indigo-400/60">Uitsluitend EU-servers</li>
 						</ul>
 					</div>
@@ -150,7 +151,8 @@
 					<li class="flex items-start gap-3">
 						<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>
 						<div>
-							<span class="text-white/80">Geen opslag</span> van persoonsgegevens na afloop van de sessie
+							<span class="text-white/80">Geen eigen opslag</span> van persoonsgegevens na afloop van
+							de sessie; subverwerkers bewaren tijdelijk (zie artikel 3)
 						</div>
 					</li>
 					<li class="flex items-start gap-3">
@@ -211,7 +213,7 @@
 							<tr>
 								<td class="py-2 pr-4 font-medium text-white/70">Mistral AI</td>
 								<td class="py-2 pr-4">Dialect polijsten</td>
-								<td class="py-2 pr-4">Parijs, Frankrijk</td>
+								<td class="py-2 pr-4">EU (via api.eu.mistral.ai)</td>
 								<td class="py-2 pr-4">
 									<a
 										href="https://legal.mistral.ai/terms/data-processing-addendum"
@@ -247,11 +249,11 @@
 							</li>
 							<li class="flex items-start gap-2">
 								<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
-								Geen persistente opslag van audio of tekst
+								Geen persistente opslag van audio of tekst door BABL zelf
 							</li>
 							<li class="flex items-start gap-2">
 								<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
-								Automatische PII-redactie in API-modus
+								Automatische PII-redactie bij transcriptie via AssemblyAI
 							</li>
 							<li class="flex items-start gap-2">
 								<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
@@ -330,8 +332,9 @@
 				<div class="mt-4 rounded-xl border border-neon/20 bg-neon/5 p-4 text-sm text-white/60">
 					<p class="mb-1 font-medium text-neon/80">In de praktijk</p>
 					<p>
-						Omdat BABL geen persoonsgegevens persistent opslaat, zijn de meeste rechten automatisch
-						geborgd: na de sessie is er niets meer om in te zien, te corrigeren of te verwijderen.
+						BABL slaat zelf geen persoonsgegevens op een server op. In API-modus kunnen gegevens nog
+						tijdelijk bij AssemblyAI of Mistral staan; verzoeken daarover lopen via de
+						verantwoordelijke.
 					</p>
 				</div>
 			</section>
@@ -472,15 +475,15 @@
 								<td class="py-2 pr-3 font-medium text-white/70">Spraaktranscriptie</td>
 								<td class="py-2 pr-3">Audio-opnames, spraak</td>
 								<td class="py-2 pr-3">Toestemming (art. 6.1a)</td>
-								<td class="py-2 pr-3">Alleen tijdens verwerking</td>
-								<td class="py-2">HTTPS, geen opslag</td>
+								<td class="py-2 pr-3">Max. 48 uur (AssemblyAI)</td>
+								<td class="py-2">HTTPS, PII-redactie</td>
 							</tr>
 							<tr class="border-b border-white/5">
 								<td class="py-2 pr-3 font-medium text-white/70">Tekst polijsten</td>
 								<td class="py-2 pr-3">Getranscribeerde tekst</td>
 								<td class="py-2 pr-3">Toestemming (art. 6.1a)</td>
-								<td class="py-2 pr-3">Sessieduur</td>
-								<td class="py-2">HTTPS, PII-redactie</td>
+								<td class="py-2 pr-3">Max. 30 dagen (Mistral)</td>
+								<td class="py-2">HTTPS, EU-endpoint</td>
 							</tr>
 							<tr>
 								<td class="py-2 pr-3 font-medium text-white/70">Lokale opslag (fallback)</td>

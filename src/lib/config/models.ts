@@ -9,6 +9,12 @@
  * where the local backend is not available.
  */
 
+/**
+ * EU-endpoint van Mistral. Het standaardadres (api.mistral.ai) garandeert geen
+ * verwerkingslocatie; dit adres wel. Vereist voor de belofte "data blijft in de EU".
+ */
+export const MISTRAL_EU_BASE_URL = 'https://api.eu.mistral.ai';
+
 export const MISTRAL_MODELS: Record<string, string> = {
 	light: 'mistral-small-latest',
 	medium: 'mistral-small-latest',

@@ -1,20 +1,22 @@
 import { env } from '$env/dynamic/private';
 import type { RequestHandler } from './$types';
 import { MISTRAL_MODELS } from '$lib/config/models';
-import {
-	SYSTEM_PROMPTS,
-	JSON_INSTRUCTION,
-	getSystemPrompt,
-	buildSpeakerContext
-} from '$lib/config/prompts';
+import { getSystemPrompt } from '$lib/config/prompts';
 import { formatGlossary, formatFewShotExamples } from '$lib/config/glossary';
 import { classifyError, polishChunkMistralStream } from '$lib/utils/mistral-stream';
 import { checkBudget, recordUsage } from '$lib/server/budget';
-import { parsePolishingOutput, splitIntoChunks } from '$lib/server/polish-parsing';
+import { splitIntoChunks, lastWords } from '$lib/server/polish-parsing';
 
 export const config = {
 	maxDuration: 300
 };
+
+/** Woorden per blok bij een verslag. Een samenvatting gaat altijd in één keer. */
+const REPORT_CHUNK_WORDS = 1500;
+/** Woorden uit het vorige blok die het model als aanloop meekrijgt. */
+const PRECEDING_WORDS = 100;
+/** Levensteken tijdens wachten op Mistral, zodat de browser niet denkt dat het vastloopt. */
+const KEEPALIVE_MS = 10_000;
 
 export const POST: RequestHandler = async ({ request }) => {
 	const maxTranscriptions = parseInt(env.DAILY_BUDGET_MAX_TRANSCRIPTIONS || '50', 10);
@@ -53,7 +55,6 @@ export const POST: RequestHandler = async ({ request }) => {
 	const {
 		text,
 		language = 'nl',
-		quality = 'light',
 		temperature = 0.5,
 		report_length = 'samenvatting',
 		region = 'limburgs',
@@ -62,7 +63,6 @@ export const POST: RequestHandler = async ({ request }) => {
 	} = body as {
 		text?: string;
 		language?: string;
-		quality?: string;
 		temperature?: number;
 		report_length?: string;
 		region?: string;
@@ -88,7 +88,6 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	let systemPrompt = getSystemPrompt(report_length, speaker_labels, subject);
-	let jsonInstr = '';
 	if (language === 'li') {
 		const glossaryText = formatGlossary(region);
 		if (glossaryText) {
@@ -98,52 +97,38 @@ export const POST: RequestHandler = async ({ request }) => {
 		if (examplesText) {
 			systemPrompt += '\n\n' + examplesText;
 		}
-		jsonInstr = JSON_INSTRUCTION;
-		systemPrompt += '\n\n' + jsonInstr;
 	}
-	const useJson = Boolean(jsonInstr);
 	const mistralModel = MISTRAL_MODELS['heavy'];
-	const chunks = splitIntoChunks(text, 400);
-	const fullContext = chunks.length > 1 && chunks.length <= 5 ? text : null;
+	const chunks =
+		report_length === 'verslaglegging' ? splitIntoChunks(text, REPORT_CHUNK_WORDS) : [text.trim()];
 
 	recordUsage('polishing');
 
+	let cancelled = false;
 	const stream = new ReadableStream({
 		async start(controller) {
 			const encoder = new TextEncoder();
-			const send = (data: Record<string, unknown>) => {
-				controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+			const enqueue = (line: string) => {
+				if (!cancelled) controller.enqueue(encoder.encode(line));
 			};
+			const send = (data: Record<string, unknown>) => enqueue(`data: ${JSON.stringify(data)}\n\n`);
+			const keepalive = setInterval(() => enqueue(': ping\n\n'), KEEPALIVE_MS);
 
 			try {
-				for (const chunk of chunks) {
-					if (useJson) {
-						let accumulated = '';
-						for await (const token of polishChunkMistralStream(
-							apiKey,
-							chunk,
-							language,
-							mistralModel,
-							fullContext,
-							temperature,
-							systemPrompt
-						)) {
-							accumulated += token;
-						}
-						const polished = parsePolishingOutput(accumulated);
-						send({ type: 'token', text: polished });
-					} else {
-						for await (const token of polishChunkMistralStream(
-							apiKey,
-							chunk,
-							language,
-							mistralModel,
-							fullContext,
-							temperature,
-							systemPrompt
-						)) {
-							send({ type: 'token', text: token });
-						}
+				for (const [i, chunk] of chunks.entries()) {
+					if (i > 0) send({ type: 'token', text: '\n\n' });
+					const tokens = polishChunkMistralStream(
+						apiKey,
+						chunk,
+						language,
+						mistralModel,
+						i > 0 ? lastWords(chunks[i - 1], PRECEDING_WORDS) : null,
+						temperature,
+						systemPrompt
+					);
+					for await (const token of tokens) {
+						if (cancelled) return;
+						send({ type: 'token', text: token });
 					}
 				}
 				send({
@@ -166,8 +151,13 @@ export const POST: RequestHandler = async ({ request }) => {
 					...(classified.retryAfter !== undefined && { retry_after: classified.retryAfter })
 				});
 			} finally {
-				controller.close();
+				clearInterval(keepalive);
+				if (!cancelled) controller.close();
 			}
+		},
+		cancel() {
+			// Gebruiker annuleerde: stop met tokens ophalen
+			cancelled = true;
 		}
 	});
 

@@ -39,8 +39,19 @@ class TestPolishingOutput:
         assert result.original == "neet"
         assert result.polished == "niet"
 
+    def test_parse_without_original(self):
+        """Het origineel wordt door de backend ingevuld."""
+        result = parse_polishing_output('{"polished": "ik ben"}', "iech bin")
+        assert result.original == "iech bin"
+        assert result.polished == "ik ben"
+
+    def test_parse_truncated_json(self):
+        """Afgekapte JSON levert de tekst op, geen JSON-resten."""
+        result = parse_polishing_output('{"polished": "Hij zei \\"ja\\" en liep', "x")
+        assert result.polished == 'Hij zei "ja" en liep'
+
     def test_json_instruction_contains_required_fields(self):
-        """JSON_INSTRUCTION must mention 'original', 'polished', 'JSON'."""
-        assert "original" in JSON_INSTRUCTION
+        """JSON_INSTRUCTION vraagt alleen de gepolijste tekst, niet het origineel terug."""
+        assert '"original"' not in JSON_INSTRUCTION
         assert "polished" in JSON_INSTRUCTION
         assert "JSON" in JSON_INSTRUCTION

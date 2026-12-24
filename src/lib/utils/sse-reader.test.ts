@@ -20,7 +20,41 @@ function fakeResponse(chunks: string[]): Response {
 	} as unknown as Response;
 }
 
+/** Response die nooit data stuurt, tot het verzoek wordt afgebroken (zoals fetch). */
+function hangingResponse(controller: AbortController): Response {
+	const read = () =>
+		new Promise((_, reject) => {
+			controller.signal.addEventListener('abort', () =>
+				reject(new DOMException('aborted', 'AbortError'))
+			);
+		});
+	return { body: { getReader: () => ({ read }) } } as unknown as Response;
+}
+
 describe('readSSEStream', () => {
+	it('meldt een vastgelopen stream als TimeoutError', async () => {
+		const controller = new AbortController();
+		const reading = readSSEStream(hangingResponse(controller), {
+			controller,
+			stallTimeoutMs: 5000,
+			onEvent: () => {}
+		});
+		const check = expect(reading).rejects.toMatchObject({ name: 'TimeoutError' });
+		await vi.advanceTimersByTimeAsync(5000);
+		await check;
+	});
+
+	it('houdt annuleren door de gebruiker een AbortError', async () => {
+		const controller = new AbortController();
+		const reading = readSSEStream(hangingResponse(controller), {
+			controller,
+			stallTimeoutMs: 5000,
+			onEvent: () => {}
+		});
+		controller.abort();
+		await expect(reading).rejects.toMatchObject({ name: 'AbortError' });
+	});
+
 	beforeEach(() => {
 		vi.useFakeTimers();
 	});

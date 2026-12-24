@@ -579,7 +579,7 @@ export function formatFewShotExamples(region: string): string {
 	examples.forEach((ex, i) => {
 		formatted += `Voorbeeld ${i + 1}:\n`;
 		formatted += `Input: ${ex.input}\n`;
-		formatted += `Output:\n${JSON.stringify(ex.output, null, 2)}\n\n`;
+		formatted += `Output: ${ex.output.polished}\n\n`;
 	});
 	return formatted;
 }

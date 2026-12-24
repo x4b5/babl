@@ -4,11 +4,24 @@
  */
 
 import { getUserMessage } from '$lib/utils/error-classifier';
+import { apiFetch } from '$lib/config';
 import type { ErrorType } from '$lib/utils/error-types';
 import { setError, setErrorType, setStatus, setApiStatus } from '$lib/stores/transcribe.svelte';
 
 /** Maximale body-grootte voor Vercel serverless functions (4 MB). */
 export const MAX_VERCEL_BODY_BYTES = 4 * 1024 * 1024;
+
+/**
+ * Vraag de server om de transcriptie bij AssemblyAI te wissen zodra wij de tekst hebben.
+ * Best effort: mislukt dit, dan ruimt AssemblyAI zelf op volgens de eigen bewaartermijn.
+ */
+export async function deleteRemoteTranscript(transcriptId: string): Promise<void> {
+	try {
+		await apiFetch(`/api/transcribe-api/${transcriptId}`, { method: 'DELETE', keepalive: true });
+	} catch {
+		// Best effort — zie hierboven
+	}
+}
 
 /** Parseert een response als JSON; geeft undefined bij ongeldige JSON. */
 export async function tryParseJson(resp: Response): Promise<{ error?: string } | undefined> {

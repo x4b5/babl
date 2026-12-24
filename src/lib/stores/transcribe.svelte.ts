@@ -43,7 +43,6 @@ export interface EvalResult {
 // LOCAL_BACKEND_URL leeft nu in $lib/config; her-geëxporteerd zodat bestaande imports werken.
 export { LOCAL_BACKEND_URL } from '$lib/config';
 export const MAX_AUTO_RETRIES = 3;
-export const OVERLAP_CHUNKS = 6; // 3 seconds overlap at 500ms per chunk
 export const CHUNK_INTERVAL_MS = 500; // MediaRecorder timeslice
 export const SSE_STALL_TIMEOUT_MS = 30000; // 30s: abort SSE stream if no data received
 export const LOCAL_SSE_STALL_TIMEOUT_MS = 120000; // 120s: local Whisper needs more time per chunk
@@ -88,6 +87,8 @@ const lang: Lang = 'li';
 let mode = $state<Mode>('api');
 let reportLength = $state<ReportLength>('samenvatting');
 let transcribeMode = $state<Mode>('api');
+// Real-time staat voorlopig niet in de instellingen: losse WebM-brokken zijn niet te
+// decoderen, dus er kwam vrijwel geen tekst aan. realtime-stream.ts moet eerst naar PCM.
 let apiStreamMode = $state<ApiStreamMode>('accurate');
 let temperature = $state(0.2);
 let modelFamily = $state('qwen3');
@@ -107,7 +108,6 @@ let evalResult = $state<EvalResult | null>(null);
 let partialText = $state('');
 let liveWorking = $state(false);
 let liveSegments = $state<string[]>([]);
-let lastSentChunkIndex = $state(0);
 let liveAudioDuration = $state(0);
 let lastSegmentEnd = $state(0);
 let apiStatus = $state('');
@@ -276,9 +276,6 @@ export function getTranscribeState() {
 		get liveSegments() {
 			return liveSegments;
 		},
-		get lastSentChunkIndex() {
-			return lastSentChunkIndex;
-		},
 		get liveAudioDuration() {
 			return liveAudioDuration;
 		},
@@ -439,9 +436,6 @@ export function setLiveWorking(v: boolean) {
 export function setLiveSegments(v: string[]) {
 	liveSegments = v;
 }
-export function setLastSentChunkIndex(v: number) {
-	lastSentChunkIndex = v;
-}
 export function setLiveAudioDuration(v: number) {
 	liveAudioDuration = v;
 }
@@ -465,9 +459,6 @@ export function setWaveformBars(v: number[]) {
 }
 export function appendPolished(v: string) {
 	polished += v;
-}
-export function appendPartialText(v: string) {
-	partialText = partialText ? `${partialText} ${v}` : v;
 }
 export function setSavedRecordingId(v: string | null) {
 	savedRecordingId = v;
@@ -507,6 +498,20 @@ export function resetForPolishing() {
 	retryCount = 0;
 	countdownSeconds = 0;
 	status = 'polishing';
+}
+
+/** Terug naar rust nadat de gebruiker de lopende verwerking heeft geannuleerd. */
+export function resetAfterCancel() {
+	if (status === 'processing') {
+		resetForTranscription();
+		partialText = '';
+		if (savedRecordingId) {
+			error = 'Transcriptie geannuleerd. Je opname staat nog in deze browser.';
+		}
+	} else {
+		polished = '';
+	}
+	status = 'idle';
 }
 
 /** Reset transcription results for a new audio send. */

@@ -57,7 +57,7 @@
 						<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>
 						<div>
 							<span class="font-medium text-white/80">Audio-opnames</span> — Tijdelijk vastgelegd in de
-							browser tijdens opname. Worden direct na transcriptie verwijderd.
+							browser tijdens opname. De kopie in je browser wordt na een geslaagde transcriptie verwijderd.
 						</div>
 					</li>
 					<li class="flex items-start gap-3">
@@ -114,8 +114,10 @@
 								<span class="font-medium text-white/70">PII-redactie</span> — AssemblyAI verwijdert
 								automatisch persoonsnamen, telefoonnummers, e-mailadressen, geboortedatums en
 								medische gegevens uit de transcriptie. Deze worden vervangen door labels zoals
-								<code class="rounded bg-white/10 px-1.5 py-0.5 text-xs">[PERSON_NAME]</code>. Zo
-								worden persoonsgegevens niet doorgestuurd naar de polijststap (Mistral).
+								<code class="rounded bg-white/10 px-1.5 py-0.5 text-xs">[PERSON_NAME]</code>. Dit
+								werkt niet foutloos en geldt alleen bij transcriptie via internet. Transcribeer je
+								lokaal (of hybride) en polijst je via internet, dan gaat de tekst ongeredigeerd naar
+								Mistral.
 							</li>
 						</ul>
 					</div>
@@ -127,12 +129,13 @@
 						Limburgse dialecten (hybride verwerking)
 					</h3>
 					<p class="mb-2 text-sm text-white/60">
-						Bij Limburgse dialecten combineert BABL twee systemen voor de beste resultaten:
+						Alleen bij grote bestanden met een draaiende lokale backend combineert BABL twee
+						systemen:
 					</p>
 					<ul class="space-y-1.5 text-sm text-white/60">
 						<li class="flex items-start gap-2">
 							<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-purple-400/50"></span>
-							AssemblyAI analyseert audio voor sprekertiming en PII-redactie (Dublin)
+							AssemblyAI analyseert audio voor sprekertiming (Dublin)
 						</li>
 						<li class="flex items-start gap-2">
 							<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-purple-400/50"></span>
@@ -145,7 +148,7 @@
 						<li class="flex items-start gap-2">
 							<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-purple-400/50"></span>
 							<span class="font-medium text-purple-400/60">
-								Combinatie van API-privacy (PII-redactie) en lokale nauwkeurigheid (dialect)
+								Let op: deze lokale tekst is niet automatisch geanonimiseerd
 							</span>
 						</li>
 					</ul>
@@ -283,7 +286,8 @@
 					<li class="flex items-start gap-3">
 						<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>
 						<div>
-							<span class="font-medium text-white/80">Audio</span> — Verwijderd direct na transcriptie
+							<span class="font-medium text-white/80">Audio</span> — In je browser gewist na een geslaagde
+							transcriptie. Bij AssemblyAI uiterlijk na 48 uur
 						</div>
 					</li>
 					<li class="flex items-start gap-3">
@@ -291,6 +295,14 @@
 						<div>
 							<span class="font-medium text-white/80">IndexedDB</span> — Maximaal 3 opnames, oudste worden
 							automatisch opgeruimd
+						</div>
+					</li>
+					<li class="flex items-start gap-3">
+						<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon/60"></span>
+						<div>
+							<span class="font-medium text-white/80">Tekst (API-modus)</span> — BABL laat de transcriptie
+							bij AssemblyAI wissen zodra hij is opgehaald. Lukt dat niet, dan geldt hun eigen termijn
+							(30 dagen). Mistral kan tekst tot 30 dagen bewaren om misbruik op te sporen
 						</div>
 					</li>
 					<li class="flex items-start gap-3">

@@ -29,15 +29,19 @@ from polishing import (
     PROMPT_VERSION,
     SYSTEM_PROMPT,
     SYSTEM_PROMPTS,
-    PolishingOutput,
+    POLISHED_SCHEMA,
     build_polishing_prompt,
     parse_polishing_output,
 )
 from dialects import get_dialect_config
 from models import PolishingRequest
 from evaluation.logger import log_processing_event
+from sse import with_keepalive
 
 router = APIRouter()
+
+# Witregel tussen de stukken van een lange tekst
+CHUNK_SEPARATOR_EVENT = f"data: {json.dumps({'type': 'token', 'text': chr(10) * 2})}\n\n"
 
 # Cache van Ollama-modellen die deze serversessie al succesvol geladen zijn.
 # Voorkomt een dure test-inferentie (model laden) bij elk polish-verzoek.
@@ -100,7 +104,7 @@ async def polish_chunk_stream(
 ):
     """Stream tokens from Ollama for a single chunk. Yields token strings."""
     word_count = len(chunk.split())
-    num_predict = max(512, int(word_count * 2))
+    num_predict = max(1024, int(word_count * 3))
     prompt = _build_ollama_prompt(chunk, detected_lang, full_context)
 
     request_json = {
@@ -159,7 +163,7 @@ async def polish_chunk_mistral_stream(
 
     user_prompt = _build_mistral_prompt(chunk, detected_lang, full_context)
     word_count = len(chunk.split())
-    max_tokens = max(512, int(word_count * 2))
+    max_tokens = max(1024, int(word_count * 3))
 
     max_attempts = 5  # Per RL-04: max 5 attempts
     for attempt in range(max_attempts):
@@ -291,7 +295,8 @@ async def polish(req: PolishingRequest):
             system_prompt += build_speaker_context(req.speaker_labels)
         json_instr = ""
 
-    chunks = split_into_chunks(req.text, max_words=400)
+    # Geen overlap: anders verwerkt het model zinnen dubbel. Context gaat via full_context.
+    chunks = split_into_chunks(req.text, max_words=400, overlap_words=0)
     # Only send full context for small texts (<=5 chunks); for large texts it wastes tokens
     full_context = req.text if 1 < len(chunks) <= 5 else None
     text_to_process = req.text
@@ -383,7 +388,7 @@ async def polish(req: PolishingRequest):
                 text_to_process = " ".join(cleaned_chunks)
                 logger.info("Cleanup pass complete")
                 # Re-split cleaned text for the final formatting pass
-                final_chunks = split_into_chunks(text_to_process, max_words=400)
+                final_chunks = split_into_chunks(text_to_process, max_words=400, overlap_words=0)
             else:
                 final_chunks = chunks
 
@@ -404,6 +409,8 @@ async def polish(req: PolishingRequest):
                 logger.info("Streaming final pass via Mistral %s", mistral_model)
 
                 for i, chunk in enumerate(final_chunks):
+                    if i > 0:
+                        yield CHUNK_SEPARATOR_EVENT
                     chunk_input = f"{chunk}\n\n{json_instr}" if use_json else chunk
                     chunk_tokens: list[str] = []
                     async with _polishing_semaphore:
@@ -420,10 +427,12 @@ async def polish(req: PolishingRequest):
                         yield f"data: {json.dumps({'type': 'token', 'text': validated.polished})}\n\n"
             else:
                 logger.info("Streaming final pass via Ollama %s", ollama_model)
-                json_schema = PolishingOutput.model_json_schema() if use_json else None
+                json_schema = POLISHED_SCHEMA if use_json else None
 
                 async with httpx.AsyncClient(timeout=600.0) as client:
                     for i, chunk in enumerate(final_chunks):
+                        if i > 0:
+                            yield CHUNK_SEPARATOR_EVENT
                         chunk_input = f"{chunk}\n\n{json_instr}" if use_json else chunk
                         chunk_tokens: list[str] = []
                         async with _polishing_semaphore:
@@ -491,7 +500,7 @@ async def polish(req: PolishingRequest):
                 yield f"data: {json.dumps({'type': 'error', 'error_type': 'server_error'})}\n\n"
 
     return StreamingResponse(
-        generate(),
+        with_keepalive(generate()),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

@@ -97,12 +97,3 @@ export function getSystemPrompt(
 	}
 	return prompt;
 }
-
-export const JSON_INSTRUCTION =
-	'OUTPUT FORMAT:\n' +
-	'Geef je antwoord terug als een JSON object met deze structuur:\n' +
-	'{\n' +
-	'  "original": "<originele tekst>",\n' +
-	'  "polished": "<gepolijste tekst in standaard Nederlands>"\n' +
-	'}\n\n' +
-	'Geef ALLEEN het JSON object terug, geen andere tekst.';

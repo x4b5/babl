@@ -57,6 +57,18 @@ class TestPhantomDetection:
         assert len(phantoms) >= 1
 
 
+    @pytest.mark.parametrize("sentence", [
+        "Dit project is met dank aan de gemeente tot stand gekomen.",
+        "Het stuk werd vertaald door mijn buurvrouw.",
+        "Met dank aan alle vrijwilligers konden we de zaal op tijd openen.",
+    ])
+    def test_normal_dutch_sentence_untouched(self, sentence):
+        assert process_transcription(sentence)["was_modified"] is False
+
+    def test_dutch_credit_removed_entirely(self):
+        assert clean_hallucinations("Ondertiteling door Amara.org community") == ""
+
+
 class TestCleanHallucinations:
     """clean_hallucinations strips detected content."""
 

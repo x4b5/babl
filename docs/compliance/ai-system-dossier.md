@@ -106,7 +106,7 @@ Op grond van artikel 50 (transparantieverplichtingen voor beperkt-risico systeme
 | Type         | Large Language Model (tekst-naar-tekst)       |
 | Input        | Getranscribeerde tekst (mogelijk dialect)     |
 | Output       | Gepolijste tekst in standaard Nederlands      |
-| Datacenter   | Parijs, Frankrijk (EU)                        |
+| Datacenter   | EU (via api.eu.mistral.ai)                    |
 
 ---
 

@@ -12,7 +12,9 @@
 
 type ApiConsentStatus = 'pending' | 'granted' | 'denied';
 
-const STORAGE_KEY = 'babl_api_consent';
+// v2: de toestemmingstekst is inhoudelijk gewijzigd (bewaartermijnen, anonimisering),
+// dus eerder gegeven toestemming telt niet meer en wordt opnieuw gevraagd.
+const STORAGE_KEY = 'babl_api_consent_v2';
 const TIMESTAMP_KEY = 'babl_api_consent_ts';
 
 // ── Reactive state ───────────────────────────────────────────

@@ -4,7 +4,9 @@
  */
 
 import { encodeWav } from '$lib/utils/audio';
+import { mergeTranscriptParts, type TranscriptPart } from '$lib/utils/merge-segments';
 import { apiFetch } from '$lib/config';
+import { sleep } from '$lib/utils/sleep';
 import { isAbortError, handleCaughtError } from '$lib/utils/error-classifier';
 import {
 	setRaw,
@@ -17,7 +19,12 @@ import {
 	getTranscribeState
 } from '$lib/stores/transcribe.svelte';
 import type { TranscriptionCallbacks } from './transcription';
-import { MAX_VERCEL_BODY_BYTES, tryParseJson, tryHandleApiError } from './api-error';
+import {
+	MAX_VERCEL_BODY_BYTES,
+	deleteRemoteTranscript,
+	tryParseJson,
+	tryHandleApiError
+} from './api-error';
 
 /** Check if a blob is WebM — covers audio/webm, video/webm, and empty type with .webm name. */
 function isWebm(blob: Blob): boolean {
@@ -146,7 +153,7 @@ async function pollSegment(
 		if (Date.now() - startTime > MAX_POLL_TIME) {
 			throw new Error(`Deel ${segNum} duurde te lang.`);
 		}
-		await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+		await sleep(POLL_INTERVAL, controller.signal);
 
 		const pollResp = await apiFetch(`/api/transcribe-api/${transcriptId}`, {
 			signal: controller.signal
@@ -167,6 +174,7 @@ async function pollSegment(
 		} else if (result.status === 'processing') {
 			setApiStatus(`Deel ${segNum}/${totalSegs}: verwerken...`);
 		} else if (result.status === 'completed') {
+			void deleteRemoteTranscript(transcriptId);
 			return {
 				text: result.text || '',
 				language: result.language || '',
@@ -187,11 +195,14 @@ export async function sendAudioApiSegmented(
 ): Promise<void> {
 	const s = getTranscribeState();
 
+	const controller = new AbortController();
+	callbacks.setApiPollController(controller);
 	setApiStatus('Audio voorbereiden...');
 
 	const segments = isWebm(file)
 		? await splitAudioBlob(file, MAX_SEGMENT_BYTES)
 		: await splitAsWavChunks(file, MAX_SEGMENT_BYTES);
+	if (controller.signal.aborted) return;
 
 	if (segments.length <= 1) {
 		const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
@@ -208,13 +219,9 @@ export async function sendAudioApiSegmented(
 		return;
 	}
 
-	const controller = new AbortController();
-	callbacks.setApiPollController(controller);
-
 	try {
-		let fullText = '';
+		const parts: TranscriptPart[] = [];
 		let detectedLanguage = '';
-		const allWords: { text: string; confidence: number; speaker?: string }[] = [];
 		let totalLowConf = 0;
 
 		for (let i = 0; i < segments.length; i++) {
@@ -259,18 +266,14 @@ export async function sendAudioApiSegmented(
 				segments.length
 			);
 
-			if (result.text) {
-				fullText += (fullText ? ' ' : '') + result.text;
-			}
+			parts.push({ text: result.text, words: result.words });
+			const merged = mergeTranscriptParts(parts);
 			if (result.language) detectedLanguage = result.language;
-			if (result.words && Array.isArray(result.words)) {
-				allWords.push(...result.words);
-			}
 			totalLowConf += result.lowConfidenceCount;
 
-			setRaw(fullText);
+			setRaw(merged.text);
 			if (detectedLanguage) setLanguage(detectedLanguage);
-			setConfidenceWords([...allWords]);
+			setConfidenceWords(merged.words);
 			setLowConfidenceCount(totalLowConf);
 		}
 

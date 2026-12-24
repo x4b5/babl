@@ -19,6 +19,7 @@
 		estimatedTranscribeCost: string;
 		onToggleRecording: () => void;
 		onPauseResume: () => void;
+		onCancel: () => void;
 		onFileUpload: (e: Event) => void;
 	}
 
@@ -38,6 +39,7 @@
 		estimatedTranscribeCost,
 		onToggleRecording,
 		onPauseResume,
+		onCancel,
 		onFileUpload
 	}: Props = $props();
 
@@ -187,6 +189,15 @@
 		{apiStatus}
 		{estimatedTranscribeCost}
 	/>
+
+	{#if status === 'processing'}
+		<button
+			onclick={onCancel}
+			class="glass rounded-full border border-white/10 px-5 py-2 text-sm text-white/60 transition-all duration-200 hover:border-white/20 hover:text-white/90"
+		>
+			Annuleren
+		</button>
+	{/if}
 
 	<!-- Upload button -->
 	<button

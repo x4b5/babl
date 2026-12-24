@@ -16,7 +16,9 @@ describe('getUserMessage', () => {
 	});
 
 	it('timeout returns Dutch timeout message', () => {
-		expect(getUserMessage('timeout')).toBe('Duurt te lang — probeer een korter fragment.');
+		expect(getUserMessage('timeout')).toBe(
+			'Er kwam te lang geen antwoord. Probeer het opnieuw of kies een korter fragment.'
+		);
 	});
 
 	it('upstream_disconnect returns Dutch disconnect message', () => {

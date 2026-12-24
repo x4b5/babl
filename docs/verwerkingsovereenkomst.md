@@ -61,13 +61,13 @@ Gezamenlijk aangeduid als "Partijen".
 
 4.1. De volgende categorieeen persoonsgegevens kunnen worden verwerkt:
 
-| Categorie                  | Beschrijving                              | Bewaartermijn                              |
-| -------------------------- | ----------------------------------------- | ------------------------------------------ |
-| Spraakopnames (audio)      | Opgenomen via microfoon of bestandsupload | Alleen tijdens verwerking, niet opgeslagen |
-| Transcripties (ruwe tekst) | Resultaat van spraak-naar-tekst           | Sessieduur, niet persistent opgeslagen     |
-| Gecorrigeerde tekst        | Resultaat van dialectcorrectie            | Sessieduur, niet persistent opgeslagen     |
+| Categorie                  | Beschrijving                              | Bewaartermijn                                     |
+| -------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| Spraakopnames (audio)      | Opgenomen via microfoon of bestandsupload | BABL: tijdens verwerking; AssemblyAI: max. 48 uur |
+| Transcripties (ruwe tekst) | Resultaat van spraak-naar-tekst           | BABL: sessieduur; Mistral (API): max. 30 dagen    |
+| Gecorrigeerde tekst        | Resultaat van dialectcorrectie            | BABL: sessieduur; Mistral (API): max. 30 dagen    |
 
-4.2. **PII-redactie**: Bij gebruik van API-modus (AssemblyAI) wordt automatische PII-redactie toegepast op de transcriptie. Gevoelige informatie zoals namen, adressen en telefoonnummers wordt automatisch geanonimiseerd voordat verdere verwerking plaatsvindt.
+4.2. **PII-redactie**: Bij transcriptie via AssemblyAI (niet bij lokale transcriptie) wordt automatische PII-redactie toegepast op de transcriptie. Gevoelige informatie zoals namen, adressen en telefoonnummers wordt automatisch geanonimiseerd voordat verdere verwerking plaatsvindt.
 
 4.3. **Bijzondere persoonsgegevens**: BABL is niet bedoeld voor de verwerking van bijzondere categorieeen persoonsgegevens (artikel 9 AVG). De Verantwoordelijke is verantwoordelijk voor het voorkomen van dergelijke verwerking.
 
@@ -86,10 +86,10 @@ Bij lokale modus verlaat **geen enkele data** het apparaat van de gebruiker. Er 
 
 ### 5.2 API-modus
 
-| Stap         | Dienst     | Datalocatie            | DPA beschikbaar         |
-| ------------ | ---------- | ---------------------- | ----------------------- |
-| Transcriptie | AssemblyAI | EU — Dublin, Ierland   | Ja, automatisch via ToS |
-| Correctie    | Mistral AI | EU — Parijs, Frankrijk | Ja, automatisch via ToS |
+| Stap         | Dienst     | Datalocatie                | DPA beschikbaar         |
+| ------------ | ---------- | -------------------------- | ----------------------- |
+| Transcriptie | AssemblyAI | EU — Dublin, Ierland       | Ja, automatisch via ToS |
+| Correctie    | Mistral AI | EU — via api.eu.mistral.ai | Ja, automatisch via ToS |
 
 Bij API-modus wordt data **uitsluitend verwerkt binnen de EU**. Zie artikel 7 voor subverwerkers.
 
@@ -125,16 +125,16 @@ De Verwerker verbindt zich tot het volgende:
 
 ### 7.1.1 AssemblyAI
 
-| Veld                   | Waarde                                                    |
-| ---------------------- | --------------------------------------------------------- |
-| **Bedrijf**            | AssemblyAI, Inc.                                          |
-| **Doel**               | Spraak-naar-tekst transcriptie                            |
-| **Datalocatie**        | EU — Dublin, Ierland                                      |
-| **DPA**                | Automatisch via Terms of Service                          |
-| **DPA-link**           | https://www.assemblyai.com/legal/data-processing-addendum |
-| **Data voor training** | Nee — data wordt niet gebruikt voor modeltraining         |
-| **PII-redactie**       | Ja, ingebouwde automatische redactie ingeschakeld         |
-| **Bewaartermijn**      | Geen opslag na verwerking                                 |
+| Veld                   | Waarde                                                             |
+| ---------------------- | ------------------------------------------------------------------ |
+| **Bedrijf**            | AssemblyAI, Inc.                                                   |
+| **Doel**               | Spraak-naar-tekst transcriptie                                     |
+| **Datalocatie**        | EU — Dublin, Ierland                                               |
+| **DPA**                | Automatisch via Terms of Service                                   |
+| **DPA-link**           | https://www.assemblyai.com/legal/data-processing-addendum          |
+| **Data voor training** | Nee — data wordt niet gebruikt voor modeltraining                  |
+| **PII-redactie**       | Ja, ingebouwde automatische redactie ingeschakeld                  |
+| **Bewaartermijn**      | Audio max. 48 uur; transcriptie gewist na ophalen, anders 30 dagen |
 
 ### 7.1.2 Mistral AI
 
@@ -142,7 +142,7 @@ De Verwerker verbindt zich tot het volgende:
 | ---------------------- | ----------------------------------------------------------- |
 | **Bedrijf**            | Mistral AI, SAS                                             |
 | **Doel**               | Dialectcorrectie (tekst-naar-tekst)                         |
-| **Datalocatie**        | EU — Parijs, Frankrijk                                      |
+| **Datalocatie**        | EU — via api.eu.mistral.ai                                  |
 | **DPA**                | Automatisch via Terms of Service                            |
 | **DPA-link**           | https://legal.mistral.ai/terms/data-processing-addendum     |
 | **Data voor training** | Nee — standaard geen training op API-input (opt-in vereist) |
@@ -161,7 +161,7 @@ De Verwerker treft de volgende maatregelen ter bescherming van persoonsgegevens:
 ### Technisch
 
 - [ ] **Encryptie in transit**: Alle communicatie via HTTPS/TLS 1.2+
-- [ ] **Geen persistente opslag**: Audio en transcripties worden niet opgeslagen na de sessie
+- [ ] **Geen eigen serveropslag**: BABL bewaart audio en transcripties niet na de sessie; subverwerkers bewaren tijdelijk
 - [ ] **PII-redactie**: Automatische redactie via AssemblyAI in API-modus
 - [ ] **Lokale verwerking**: Optie om alle verwerking op het apparaat te houden
 - [ ] **Geen logging van inhoud**: Transcriptie-inhoud wordt nooit gelogd
@@ -189,7 +189,7 @@ De Verwerker treft de volgende maatregelen ter bescherming van persoonsgegevens:
 | Overdraagbaarheid | Art. 20     | Betrokkene mag gegevens in machine-leesbaar formaat ontvangen   |
 | Bezwaar           | Art. 21     | Betrokkene mag bezwaar maken tegen verwerking                   |
 
-9.2. Omdat BABL **geen persoonsgegevens persistent opslaat**, zijn de meeste rechten in de praktijk automatisch geborgd: er is na de sessie niets meer om in te zien, te corrigeren of te verwijderen.
+9.2. BABL slaat zelf **geen persoonsgegevens op een server op**. In API-modus kunnen gegevens nog tijdelijk bij AssemblyAI of Mistral staan; verzoeken daarover lopen via de Verantwoordelijke.
 
 9.3. De Verwerker meldt verzoeken van betrokkenen **binnen 48 uur** aan de Verantwoordelijke.
 

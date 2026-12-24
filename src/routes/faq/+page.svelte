@@ -89,8 +89,8 @@
 				</summary>
 				<div class="px-6 pb-6 text-xs leading-relaxed text-white/50">
 					<p>
-						Niets — je opname wordt nergens bewaard. Audio en tekst bestaan alleen in je
-						browsersessie. Sluit je de tab, dan is alles definitief weg.
+						BABL heeft geen eigen opslag op een server. De tekst staat alleen in je browsertab.
+						Mislukt een transcriptie, dan blijft de opname in je browser staan (maximaal 3).
 					</p>
 					<ul class="mt-2 space-y-1.5">
 						<li class="flex items-start gap-2">
@@ -103,8 +103,9 @@
 						<li class="flex items-start gap-2">
 							<span class="mt-1 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
 							<span>
-								<span class="text-indigo-400/70">API-modus:</span> audio wordt naar EU-servers gestuurd
-								en direct na verwerking verwijderd door de aanbieder.
+								<span class="text-indigo-400/70">API-modus:</span> audio en tekst gaan naar EU-servers.
+								AssemblyAI wist de geüploade audio uiterlijk na 48 uur; BABL laat de transcriptie daar
+								wissen zodra jij hem hebt. Mistral kan tekst tot 30 dagen bewaren om misbruik op te sporen.
 							</span>
 						</li>
 					</ul>
@@ -218,13 +219,13 @@
 				</summary>
 				<div class="px-6 pb-6 text-xs leading-relaxed text-white/50">
 					<p>
-						Dat hoeft niet — er is niets om te verwijderen. BABL slaat geen data op. Je audio en
-						tekst bestaan alleen in je browsersessie (tijdelijk geheugen). Sluit je de tab, dan is
-						alles automatisch weg.
+						Je tekst verdwijnt als je de tab sluit. Opnames die nog in je browser staan, wis je via
+						“Mijn data” onderaan de app.
 					</p>
 					<p class="mt-2">
-						Er is geen account, geen cloud-opslag, geen manier om iets terug te halen. Dat is bewust
-						zo ontworpen.
+						Gebruikte je de API-modus? AssemblyAI wist de geüploade audio uiterlijk na 48 uur; BABL
+						laat de transcriptie daar wissen zodra jij hem hebt. Mistral kan tekst tot 30 dagen
+						bewaren om misbruik op te sporen.
 					</p>
 				</div>
 			</details>
@@ -306,9 +307,9 @@
 							<span class="mt-1 h-1 w-1 shrink-0 rounded-full bg-neon/50"></span>
 							<span>
 								<span class="text-indigo-400/70">API-modus:</span> audio gaat naar EU-servers (AssemblyAI
-								Dublin, Mistral Parijs). Er gelden verwerkingsovereenkomsten en de data wordt direct na
-								verwerking verwijderd. Geschikt voor de meeste situaties, maar bij zeer gevoelige data
-								(medisch, juridisch) is lokaal veiliger.
+								Dublin, Mistral EU). Er gelden verwerkingsovereenkomsten maar de data wordt daar tijdelijk
+								bewaard: audio tot 48 uur, tekst bij Mistral tot 30 dagen. Geschikt voor de meeste situaties,
+								maar bij zeer gevoelige data (medisch, juridisch) is lokaal veiliger.
 							</span>
 						</li>
 					</ul>
@@ -473,8 +474,7 @@
 					</p>
 					<p class="mt-2">
 						Het bestand wordt op dezelfde manier verwerkt als een microfoon-opname: eerst
-						transcriptie, dan polijsten. Het bestand wordt niet opgeslagen — na verwerking is het
-						weg.
+						transcriptie, dan polijsten. BABL bewaart het bestand zelf niet.
 					</p>
 				</div>
 			</details>
@@ -509,7 +509,9 @@
 								<tr>
 									<td class="py-1.5 text-white/60">Privacy</td>
 									<td class="py-1.5">Data verlaat je computer niet</td>
-									<td class="py-1.5">EU-servers, direct verwijderd na verwerking</td>
+									<td class="py-1.5"
+										>EU-servers, tijdelijk bewaard (audio 48 uur, tekst 30 dagen)</td
+									>
 								</tr>
 								<tr>
 									<td class="py-1.5 text-white/60">Snelheid</td>
