@@ -138,7 +138,7 @@
 | Verwerker       | Dienst                | Datacenter       | DPA | Contactgegevens        |
 | --------------- | --------------------- | ---------------- | --- | ---------------------- |
 | AssemblyAI Inc. | Spraaktranscriptie    | Dublin, IE (EU)  | Ja  | privacy@assemblyai.com |
-| Mistral AI      | Tekstverwerking (LLM) | Parijs, FR (EU)  | Ja  | dpo@mistral.ai         |
+| Mistral AI      | Tekstverwerking (LLM) | EU (EU-endpoint) | Ja  | dpo@mistral.ai         |
 | PostHog         | Webanalytics          | EU               | Ja  | privacy@posthog.com    |
 | Vercel Inc.     | Frontend hosting      | Edge (EU region) | Ja  | privacy@vercel.com     |
 

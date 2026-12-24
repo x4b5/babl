@@ -130,7 +130,7 @@
 						<h3 class="mb-2 text-sm font-semibold text-indigo-400/80">API-modus</h3>
 						<ul class="space-y-1.5 text-sm text-white/60">
 							<li>AssemblyAI (datacenter Dublin, Ierland)</li>
-							<li>Mistral AI (EU-servers, Parijs)</li>
+							<li>Mistral AI (EU-servers)</li>
 							<li class="font-medium text-indigo-400/60">Uitsluitend EU-servers</li>
 						</ul>
 					</div>
@@ -213,7 +213,7 @@
 							<tr>
 								<td class="py-2 pr-4 font-medium text-white/70">Mistral AI</td>
 								<td class="py-2 pr-4">Dialect polijsten</td>
-								<td class="py-2 pr-4">Parijs, Frankrijk</td>
+								<td class="py-2 pr-4">EU (via api.eu.mistral.ai)</td>
 								<td class="py-2 pr-4">
 									<a
 										href="https://legal.mistral.ai/terms/data-processing-addendum"

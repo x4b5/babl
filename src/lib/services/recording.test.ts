@@ -100,18 +100,15 @@ afterEach(() => {
 
 describe('processRecording', () => {
 	function makeArgs(overrides: Partial<Parameters<typeof processRecording>[0]> = {}) {
-		const { refs, callbacks, clearSaved } = makeRefsAndCallbacks();
+		const { refs, callbacks } = makeRefsAndCallbacks();
 		return {
 			args: {
 				chunks: [new Blob(['audio'], { type: 'audio/webm' })],
 				mimeType: 'audio/webm',
-				useRealtimeStream: false,
 				transcriptionRefs: refs,
 				transcriptionCallbacks: callbacks,
-				onClearSavedRecording: clearSaved,
 				...overrides
-			},
-			clearSaved
+			}
 		};
 	}
 
@@ -176,27 +173,16 @@ describe('processRecording', () => {
 		expect(s.error).toBe('');
 	});
 
-	it('gebruikt live-segmenten in plaats van opnieuw transcriberen bij realtime streaming', async () => {
-		const { args, clearSaved } = makeArgs({ useRealtimeStream: true });
+	it('transcribeert altijd de volledige opname, ook als er al live tekst was', async () => {
+		const { args } = makeArgs();
 		setElapsed(5);
-		setLiveSegments(['Eerste deel.', 'Tweede deel.']);
-
-		await processRecording(args);
-
-		expect(s.raw).toBe('Eerste deel. Tweede deel.');
-		expect(vi.mocked(sendAudio)).not.toHaveBeenCalled();
-		expect(clearSaved).toHaveBeenCalled();
-		expect(s.status).toBe('idle');
-	});
-
-	it('valt terug op gewone transcriptie als realtime streaming geen segmenten opleverde', async () => {
-		const { args } = makeArgs({ useRealtimeStream: true });
-		setElapsed(5);
-		setLiveSegments([]);
+		setLiveSegments(['Alleen het begin.']);
 
 		await processRecording(args);
 
 		expect(vi.mocked(sendAudio)).toHaveBeenCalledTimes(1);
+		expect(s.raw).toBe('');
+		expect(s.savedRecordingId).toBe('rec-1');
 	});
 });
 

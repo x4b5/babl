@@ -238,7 +238,12 @@ async def transcribe_api(
 
         loop.run_in_executor(None, _assemblyai_worker)
         while True:
-            item = await queue.get()
+            # Levenstekens tijdens het (lange) wachten, anders breekt de browser de stream af
+            try:
+                item = await asyncio.wait_for(queue.get(), timeout=3.0)
+            except asyncio.TimeoutError:
+                yield f"data: {json.dumps({'type': 'progress', 'message': 'Verwerken...'})}\n\n"
+                continue
             if item is None:
                 break
             yield item

@@ -667,7 +667,7 @@
 							<h3 class="text-sm font-medium text-white/80">Live transcriptie</h3>
 						</div>
 						<p class="text-xs text-white/50">
-							Tekst verschijnt terwijl je spreekt. API: real-time, lokaal: ~5s vertraging.
+							Tekst verschijnt terwijl je spreekt (alleen lokaal, ~5s vertraging).
 						</p>
 					</div>
 					<div class="rounded-xl border border-white/10 bg-white/5 p-4">

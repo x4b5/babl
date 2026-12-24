@@ -293,10 +293,10 @@ ${contentEl.innerHTML
 					<div class="rounded-lg bg-white/5 border border-white/10 p-4">
 						<h3 class="text-sm font-medium text-white/70 mb-2">Live modus</h3>
 						<p class="text-xs leading-relaxed text-white/50">
-							Bij live opname wordt audio incrementeel verwerkt. BABL stuurt alleen nieuwe chunks
-							naar het model, met een overlap van 3 seconden voor context. Een
-							<span class="font-mono text-white/40">offset</span> parameter zorgt dat alleen segmenten
-							vanaf een bepaald tijdstip worden teruggegeven — zo voorkom je duplicaten in de output.
+							In lokale modus luistert Whisper elke 5 seconden mee. Zinnen die af zijn worden
+							vastgezet; de laatste, misschien afgekapte zin wordt de volgende ronde opnieuw
+							beluisterd. Zo raken er geen woorden kwijt en komt niets dubbel. Na afloop wordt
+							altijd de volledige opname opnieuw getranscribeerd.
 						</p>
 					</div>
 
@@ -323,8 +323,8 @@ ${contentEl.innerHTML
 						<div class="font-mono text-white/50">500 MB</div>
 						<div class="text-white/40">Upload chunk size</div>
 						<div class="font-mono text-white/50">8192 bytes</div>
-						<div class="text-white/40">Live overlap</div>
-						<div class="font-mono text-white/50">3 seconden</div>
+						<div class="text-white/40">Live interval</div>
+						<div class="font-mono text-white/50">5 seconden</div>
 					</div>
 				</div>
 			</section>
@@ -829,8 +829,8 @@ ${contentEl.innerHTML
 					<div class="rounded-lg bg-white/5 border border-white/10 p-4">
 						<h3 class="text-sm font-medium text-indigo-400/70 mb-2">WebSocket</h3>
 						<p class="text-xs leading-relaxed text-white/50 mb-2">
-							Tweerichtingsverkeer: browser en server praten tegelijk. Gebruikt voor real-time
-							AssemblyAI streaming.
+							Tweerichtingsverkeer: browser en server praten tegelijk. Bedoeld voor real-time
+							AssemblyAI streaming, dat voorlopig is uitgeschakeld.
 						</p>
 						<div class="font-mono text-xs bg-white/5 rounded-lg p-3 text-white/40 space-y-1">
 							<div><span class="text-indigo-400/50">send:</span> audio bytes</div>

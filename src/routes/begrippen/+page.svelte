@@ -221,8 +221,8 @@
 						<dd class="mt-1 text-xs leading-relaxed text-white/50">
 							Een open verbinding tussen je browser en een server waardoor ze continu heen en weer
 							kunnen praten. Vergelijk het met een telefoongesprek (altijd verbonden) in plaats van
-							brieven sturen (steeds opnieuw verbinding maken). BABL gebruikt dit voor real-time
-							live transcriptie.
+							brieven sturen (steeds opnieuw verbinding maken). Handig voor tekst die in real-time
+							meeloopt.
 						</dd>
 					</div>
 					<div id="wav">

@@ -192,8 +192,18 @@ async def transcribe(
                 os.unlink(tmp_path)
                 loop.call_soon_threadsafe(queue.put_nowait, None)
 
-        async with _whisper_semaphore:
-            loop.run_in_executor(None, _transcribe_worker)
+        progress = f"data: {json.dumps({'type': 'progress', 'message': 'Verwerken...'})}\n\n"
+        started = False
+        acquire = asyncio.ensure_future(_whisper_semaphore.acquire())
+        try:
+            # Wacht op je beurt, met levenstekens zodat de browser niet afhaakt
+            while not (await asyncio.wait({acquire}, timeout=3.0))[0]:
+                yield progress
+            started = True
+            worker = loop.run_in_executor(None, _transcribe_worker)
+            # Pas vrijgeven als Whisper écht klaar is: bij annuleren draait de thread
+            # nog door en mag er geen tweede run naast starten.
+            worker.add_done_callback(lambda _: _whisper_semaphore.release())
             while True:
                 # Wait for the next event, but emit a keepalive "progress" ping
                 # every few seconds so the SSE connection survives the long
@@ -201,11 +211,17 @@ async def transcribe(
                 try:
                     item = await asyncio.wait_for(queue.get(), timeout=3.0)
                 except asyncio.TimeoutError:
-                    yield f"data: {json.dumps({'type': 'progress', 'message': 'Verwerken...'})}\n\n"
+                    yield progress
                     continue
                 if item is None:
                     break
                 yield item
+        finally:
+            if not started:
+                # Geannuleerd in de wachtrij: beurt teruggeven en tijdelijk bestand opruimen
+                if not acquire.cancel() and not acquire.cancelled():
+                    _whisper_semaphore.release()
+                os.unlink(tmp_path)
 
     return StreamingResponse(
         generate(),
@@ -270,7 +286,8 @@ async def transcribe_live(
         if lang_config["initial_prompt"] is not None:
             transcribe_kwargs["initial_prompt"] = lang_config["initial_prompt"]
 
-        result = await asyncio.to_thread(mlx_whisper.transcribe, tmp_path, **transcribe_kwargs)
+        async with _whisper_semaphore:
+            result = await asyncio.to_thread(mlx_whisper.transcribe, tmp_path, **transcribe_kwargs)
         detected_lang = result.get("language", "nl")
 
         # Return segments with timestamps so frontend can filter overlap

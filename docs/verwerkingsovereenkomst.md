@@ -86,10 +86,10 @@ Bij lokale modus verlaat **geen enkele data** het apparaat van de gebruiker. Er 
 
 ### 5.2 API-modus
 
-| Stap         | Dienst     | Datalocatie            | DPA beschikbaar         |
-| ------------ | ---------- | ---------------------- | ----------------------- |
-| Transcriptie | AssemblyAI | EU — Dublin, Ierland   | Ja, automatisch via ToS |
-| Correctie    | Mistral AI | EU — Parijs, Frankrijk | Ja, automatisch via ToS |
+| Stap         | Dienst     | Datalocatie                | DPA beschikbaar         |
+| ------------ | ---------- | -------------------------- | ----------------------- |
+| Transcriptie | AssemblyAI | EU — Dublin, Ierland       | Ja, automatisch via ToS |
+| Correctie    | Mistral AI | EU — via api.eu.mistral.ai | Ja, automatisch via ToS |
 
 Bij API-modus wordt data **uitsluitend verwerkt binnen de EU**. Zie artikel 7 voor subverwerkers.
 
@@ -142,7 +142,7 @@ De Verwerker verbindt zich tot het volgende:
 | ---------------------- | ----------------------------------------------------------- |
 | **Bedrijf**            | Mistral AI, SAS                                             |
 | **Doel**               | Dialectcorrectie (tekst-naar-tekst)                         |
-| **Datalocatie**        | EU — Parijs, Frankrijk                                      |
+| **Datalocatie**        | EU — via api.eu.mistral.ai                                  |
 | **DPA**                | Automatisch via Terms of Service                            |
 | **DPA-link**           | https://legal.mistral.ai/terms/data-processing-addendum     |
 | **Data voor training** | Nee — standaard geen training op API-input (opt-in vereist) |

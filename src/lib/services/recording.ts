@@ -9,7 +9,6 @@ import type { TranscriptionRefs, TranscriptionCallbacks } from '$lib/services/tr
 import { getSupportedMimeType } from '$lib/utils/audio';
 import {
 	RECORDING_MIN_SECONDS,
-	setRaw,
 	setError,
 	setErrorType,
 	setStatus,
@@ -26,22 +25,13 @@ export { type TranscriptionRefs, type TranscriptionCallbacks };
 interface ProcessRecordingArgs {
 	chunks: Blob[];
 	mimeType: string;
-	useRealtimeStream: boolean;
 	transcriptionRefs: TranscriptionRefs;
 	transcriptionCallbacks: TranscriptionCallbacks;
-	onClearSavedRecording: () => Promise<void>;
 }
 
 /** Process recorded audio after MediaRecorder stops. */
 export async function processRecording(args: ProcessRecordingArgs): Promise<void> {
-	const {
-		chunks,
-		mimeType,
-		useRealtimeStream,
-		transcriptionRefs,
-		transcriptionCallbacks,
-		onClearSavedRecording
-	} = args;
+	const { chunks, mimeType, transcriptionRefs, transcriptionCallbacks } = args;
 	const s = getTranscribeState();
 	setRecordingDuration(s.elapsed);
 
@@ -68,15 +58,7 @@ export async function processRecording(args: ProcessRecordingArgs): Promise<void
 		// IndexedDB unavailable — continue without saving
 	}
 
-	// Real-time API streaming: use accumulated segments
-	if (useRealtimeStream && s.liveSegments.length > 0) {
-		setRaw(s.liveSegments.join(' '));
-		setPartialText('');
-		await onClearSavedRecording();
-		setStatus('idle');
-		return;
-	}
-
+	// Altijd de volledige opname transcriberen; live tekst is alleen een voorproefje.
 	// Send original blob directly — backend uses ffmpeg for audio conversion
 	// (browser downsampleToWav can produce corrupted audio that Whisper can't read)
 	const ext = mimeType.includes('webm') ? 'webm' : mimeType.includes('ogg') ? 'ogg' : 'mp4';

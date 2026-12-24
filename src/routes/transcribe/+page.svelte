@@ -26,7 +26,12 @@
 
 	// Services
 	import { sendAudio } from '$lib/services/transcription';
-	import { startLiveTranscription, stopLiveTranscription } from '$lib/services/live-transcription';
+	import {
+		startLiveTranscription,
+		stopLiveTranscription,
+		pauseLiveTranscription,
+		resumeLiveTranscription
+	} from '$lib/services/live-transcription';
 	import { startPolishing, handleErrorEvent } from '$lib/services/polishing';
 	import {
 		startRealtimeStream,
@@ -71,7 +76,6 @@
 		setMode,
 		setReportLength,
 		setTranscribeMode,
-		setApiStreamMode,
 		setSavedRecordingId,
 		setSavedRecordingMimeType
 	} from '$lib/stores/transcribe.svelte';
@@ -212,16 +216,6 @@
 		},
 		get apiPollController() {
 			return apiPollController;
-		}
-	};
-
-	// Lazy refs: live-transcriptie leest altijd de actuele recorder en chunks
-	const liveRefs = {
-		get chunks() {
-			return chunks;
-		},
-		get mediaRecorder() {
-			return mediaRecorder;
 		}
 	};
 
@@ -398,6 +392,7 @@
 			streamStallTimer: getStreamStallTimer()
 		});
 		stopRealtimeStream();
+		stopLiveTranscription();
 		stream = undefined;
 		transcribeController = undefined;
 		polishingController = undefined;
@@ -440,10 +435,8 @@
 			await processRecording({
 				chunks,
 				mimeType,
-				useRealtimeStream,
 				transcriptionRefs,
-				transcriptionCallbacks,
-				onClearSavedRecording: clearSavedRecording
+				transcriptionCallbacks
 			});
 		};
 
@@ -453,7 +446,7 @@
 		if (useRealtimeStream) {
 			startRealtimeStream();
 		} else if (s.transcribeMode === 'local' && s.localAvailable) {
-			startLiveTranscription(liveRefs, liveCallbacks);
+			startLiveTranscription(micStream, liveCallbacks);
 		}
 	}
 
@@ -470,6 +463,7 @@
 	function pauseRecording() {
 		if (mediaRecorder && mediaRecorder.state === 'recording') {
 			mediaRecorder.pause();
+			pauseLiveTranscription();
 			waveformRefs = pauseWaveform(waveformRefs);
 			setStatus('paused');
 		}
@@ -478,6 +472,7 @@
 	function resumeRecording() {
 		if (mediaRecorder && mediaRecorder.state === 'paused') {
 			mediaRecorder.resume();
+			resumeLiveTranscription();
 			waveformRefs = resumeWaveform(waveformRefs);
 			setStatus('recording');
 		}
@@ -559,14 +554,12 @@
 			<SettingsPanel
 				transcribeMode={s.transcribeMode}
 				polishMode={s.mode}
-				apiStreamMode={s.apiStreamMode}
 				localAvailable={s.localAvailable}
 				assemblyAvailable={s.assemblyAvailable}
 				ollamaAvailable={s.ollamaAvailable}
 				mistralAvailable={s.mistralAvailable}
 				onTranscribeModeChange={(v) => setTranscribeMode(v)}
 				onPolishModeChange={(v) => setMode(v)}
-				onApiStreamModeChange={(v) => setApiStreamMode(v)}
 				onOpenSetupWizard={handleOpenSetupWizard}
 				onOpenOllamaWizard={handleOpenOllamaWizard}
 			/>

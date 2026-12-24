@@ -34,7 +34,7 @@
 | **DPA**             | Ja — apart DPA-document beschikbaar                           |
 | **DPA-locatie**     | https://mistral.ai/terms/#data-processing-agreement           |
 | **Certificeringen** | SOC 2 Type II, ISO 27001                                      |
-| **Datacenter**      | Parijs, Frankrijk (EU)                                        |
+| **Datacenter**      | EU (via api.eu.mistral.ai)                                    |
 | **Data retentie**   | Maximaal 30 dagen voor abuse monitoring, daarna verwijderd    |
 | **PII-redactie**    | Niet van toepassing (tekst-input, geen automatische redactie) |
 | **Subverwerkers**   | Zie Mistral AI subprocessor list                              |

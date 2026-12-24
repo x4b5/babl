@@ -436,3 +436,4 @@
 | 2026-06-21 | 20:41     | 20:45    | .05         | `3c221a3`   | feat: inlogscherm voor cloud-modus in desktop-app                                                                               |
 | 2026-06-21 | 20:45     | 20:45    | 0           | `58b90b6`   | chore: desktop-build wijst naar de gedeployde API (VITE_API_BASE_URL)                                                           |
 | 2026-06-21 | 20:45     | 20:52    | .11         | `f6c6fe1`   | fix: security-hardening desktop-auth (review-bevindingen)                                                                       |
+| 2026-12-24 | 08:40     | 09:10    | 0.50        | `19052e1`   | fix(privacy): verwerk polijsten via Mistral EU, wis transcripties en vraag toestemming per stap                                 |
